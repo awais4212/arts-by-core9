@@ -7,92 +7,6 @@ import { NAV } from "@/lib/data";
 import { LOCATIONS } from "@/lib/locations";
 import SocialIcons from "./SocialIcons";
 
-// Flame positions (fixed values, so server and browser always render the same thing)
-// l = left %, w = width px, h = height px, d = flicker seconds, s = start delay seconds
-const FLAMES = [
-  { l: 2, w: 46, h: 34, d: 3.4, s: 0 },
-  { l: 7, w: 30, h: 44, d: 2.6, s: 0.5 },
-  { l: 13, w: 54, h: 36, d: 3.8, s: 1.1 },
-  { l: 20, w: 34, h: 44, d: 2.9, s: 0.2 },
-  { l: 27, w: 50, h: 34, d: 3.5, s: 1.6 },
-  { l: 34, w: 32, h: 42, d: 2.7, s: 0.8 },
-  { l: 41, w: 56, h: 32, d: 4.0, s: 0.3 },
-  { l: 48, w: 34, h: 44, d: 3.0, s: 1.3 },
-  { l: 55, w: 52, h: 34, d: 3.6, s: 0.6 },
-  { l: 62, w: 32, h: 42, d: 2.8, s: 1.8 },
-  { l: 69, w: 54, h: 36, d: 3.9, s: 0.1 },
-  { l: 76, w: 34, h: 44, d: 3.1, s: 1.0 },
-  { l: 83, w: 50, h: 34, d: 3.3, s: 1.5 },
-  { l: 90, w: 32, h: 42, d: 2.7, s: 0.4 },
-  { l: 96, w: 46, h: 36, d: 3.7, s: 0.9 },
-];
-
-// l = left %, dx = sideways drift px, d = seconds, s = start delay
-const EMBERS = [
-  { l: 9, dx: 12, d: 4.2, s: 0.2 },
-  { l: 24, dx: -10, d: 5.0, s: 1.4 },
-  { l: 38, dx: 14, d: 4.6, s: 2.6 },
-  { l: 52, dx: -8, d: 5.4, s: 0.8 },
-  { l: 66, dx: 10, d: 4.4, s: 3.1 },
-  { l: 79, dx: -14, d: 5.2, s: 1.9 },
-  { l: 92, dx: 8, d: 4.8, s: 2.3 },
-];
-
-// Decorative flame bar along the bottom edge of the header
-function Flames() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
-    >
-      {/* Soft red glows (like the glow behind the astronaut) */}
-      <div className="glow-float absolute -bottom-12 left-[10%] h-24 w-72 rounded-full bg-[#E4001B]/25 blur-3xl" />
-      <div className="glow-float-delay absolute -bottom-12 right-[12%] h-24 w-72 rounded-full bg-[#E4001B]/20 blur-3xl" />
-
-      {/* Flames, fading out toward the left and right ends */}
-      <div className="absolute inset-0 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
-        {FLAMES.map((f, i) => (
-          <span
-            key={`dark-${i}`}
-            className="flame flame-dark"
-            style={{
-              left: `${f.l - 2}%`,
-              width: f.w * 1.5,
-              height: f.h * 1.3,
-              opacity: 0.55,
-              "--dur": `${f.d + 0.7}s`,
-              "--delay": `${f.s + 0.4}s`,
-            }}
-          />
-        ))}
-        {FLAMES.map((f, i) => (
-          <span
-            key={i}
-            className="flame"
-            style={{
-              left: `${f.l}%`,
-              width: f.w,
-              height: f.h,
-              "--dur": `${f.d}s`,
-              "--delay": `${f.s}s`,
-            }}
-          />
-        ))}
-        {EMBERS.map((e, i) => (
-          <span
-            key={`ember-${i}`}
-            className="ember"
-            style={{ left: `${e.l}%`, "--dx": `${e.dx}px`, "--dur": `${e.d}s`, "--delay": `${e.s}s` }}
-          />
-        ))}
-      </div>
-
-      {/* Glowing heat line along the bottom edge */}
-      <span className="ember-line absolute inset-x-0 bottom-0 h-px" />
-    </div>
-  );
-}
-
 export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -161,17 +75,14 @@ export default function Header() {
         }`}
       >
         <div
-          className={`relative mx-auto flex items-center justify-between px-4 transition-all duration-500 ease-out md:px-6 ${
+          className={`mx-auto flex items-center justify-between px-4 transition-all duration-500 ease-out md:px-6 ${
             scrolled
               ? "h-[64px] max-w-[1120px] rounded-full border border-white/10 bg-[#0a0a0c]/70 shadow-[0_10px_40px_-15px_rgba(228,0,27,0.45)] backdrop-blur-xl"
               : "h-[88px] max-w-[1200px] rounded-none border-b border-white/10 bg-transparent"
           }`}
         >
-          {/* Flames (behind everything) */}
-          <Flames />
-
           {/* Logo */}
-          <Link href="/" aria-label="Arts by Core9 home" onClick={closeAll} className="relative z-10">
+          <Link href="/" aria-label="Arts by Core9 home" onClick={closeAll}>
             <Image
               src="/logo.png"
               alt="Arts by Core9"
@@ -185,7 +96,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="relative z-10 hidden items-center gap-1 lg:flex">
+          <nav className="hidden items-center gap-1 lg:flex">
             {NAV.map((item) => {
               const active = isActive(item.href);
               return (
@@ -245,7 +156,7 @@ export default function Header() {
           </nav>
 
           {/* Right side */}
-          <div className="relative z-10 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <Link
               href="/contact"
               className="btn-shine group hidden items-center gap-2 rounded-full bg-[#E4001B] px-6 py-2.5 text-[13px] font-semibold text-white transition duration-300 hover:shadow-[0_10px_30px_-8px_#E4001B] sm:inline-flex"
