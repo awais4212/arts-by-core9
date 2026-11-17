@@ -1,26 +1,182 @@
 @import "tailwindcss";
+/* Tailwind v3 project? Replace the line above with:
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+*/
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+html {
+  scroll-behavior: smooth;
+  background: #050507;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+::selection {
+  background: #e4001b;
+  color: #fff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Footer location ticker */
+@keyframes marquee-scroll {
+  to {
+    transform: translateX(-50%);
   }
 }
+.marquee-track {
+  animation: marquee-scroll 38s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Slow floating background glows */
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(30px, -20px, 0) scale(1.08);
+  }
+}
+.glow-float {
+  animation: float-slow 14s ease-in-out infinite;
+}
+.glow-float-delay {
+  animation: float-slow 18s ease-in-out infinite reverse;
+}
+
+/* Mobile menu items appearing one after another */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.menu-in {
+  opacity: 0;
+  animation: menu-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+/* Shine sweep on red buttons */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transition: transform 0.7s ease;
+}
+.btn-shine:hover::before {
+  transform: translateX(120%) skewX(-20deg);
+}
+
+/* Shimmering red text */
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.text-shimmer {
+  background: linear-gradient(110deg, #e4001b 20%, #ff7a8a 40%, #e4001b 60%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+/* ---------- Header flames ---------- */
+@keyframes flame-lick {
+  0%,
+  100% {
+    transform: scaleY(0.55) scaleX(1) skewX(0deg);
+    opacity: 0.55;
+  }
+  25% {
+    transform: scaleY(1) scaleX(0.9) skewX(-4deg);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scaleY(0.7) scaleX(1.1) skewX(3deg);
+    opacity: 0.65;
+  }
+  75% {
+    transform: scaleY(0.95) scaleX(0.95) skewX(-2deg);
+    opacity: 0.85;
+  }
+}
+.flame {
+  position: absolute;
+  bottom: -8px;
+  transform-origin: 50% 100%;
+  background: radial-gradient(ellipse at 50% 100%, #ff5468 0%, #e4001b 38%, rgba(228, 0, 27, 0) 74%);
+  filter: blur(5px);
+  border-radius: 50% 50% 0 0 / 85% 85% 0 0;
+  animation: flame-lick var(--dur, 3s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+/* Darker flames behind, for depth (like the deep reds in the artwork) */
+.flame-dark {
+  background: radial-gradient(ellipse at 50% 100%, #b3001a 0%, #6b000f 45%, rgba(107, 0, 15, 0) 75%);
+  filter: blur(8px);
+}
+
+@keyframes heat {
+  to {
+    background-position: -200% 0;
+  }
+}
+.ember-line {
+  background: linear-gradient(90deg, transparent, #e4001b, #ff6b7d, #e4001b, transparent);
+  background-size: 200% 100%;
+  animation: heat 6s linear infinite;
+  box-shadow: 0 0 14px 1px rgba(228, 0, 27, 0.7);
+}
+
+@keyframes ember-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--dx, 10px), -62px, 0) scale(0.3);
+    opacity: 0;
+  }
+}
+.ember {
+  position: absolute;
+  bottom: 2px;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #ff5468;
+  box-shadow: 0 0 6px 1px #e4001b;
+  opacity: 0;
+  animation: ember-rise var(--dur, 4s) ease-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* Respect "reduce motion" system settings */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
