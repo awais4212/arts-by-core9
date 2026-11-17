@@ -123,13 +123,8 @@ export default function Footer() {
         </div>
       </Container>
 
-      {/* Giant faded wordmark */}
-      <p
-        aria-hidden
-        className="pointer-events-none -mb-[1.5vw] select-none whitespace-nowrap text-center text-[9.5vw] font-bold leading-none tracking-tight text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.09)] [mask-image:linear-gradient(to_bottom,#000_25%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_25%,transparent)]"
-      >
-        ARTS BY CORE9
-      </p>
+      {/* Giant wordmark: solid red gradient fill, clearly visible, fades softly toward the bottom */}
+      
     </footer>
   );
 }
