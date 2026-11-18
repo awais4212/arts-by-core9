@@ -1,6 +1,7 @@
 import { PageHero, Section, Eyebrow, Heading, Button, ImageCard } from "@/components/ui";
 import CrossedTapes from "@/components/CrossedTapes";
 import { SERVICES, HOME_WORK, CLIENTS, STATS } from "@/lib/data";
+import Testimonials from "@/components/Testimonials";
 
 export default function Home() {
   return (
@@ -97,6 +98,9 @@ export default function Home() {
           ))}
         </ul>
       </Section>
+
+      {/* Testimonials */}
+      <Testimonials/>
     </>
   );
 }
