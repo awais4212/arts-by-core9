@@ -1,7 +1,29 @@
 import { PageHero, Section, Eyebrow, Heading, Button, ImageCard } from "@/components/ui";
 import CrossedTapes from "@/components/CrossedTapes";
-import { SERVICES, HOME_WORK, CLIENTS, STATS } from "@/lib/data";
+import { CLIENTS, STATS } from "@/lib/data";
 import Testimonials from "@/components/Testimonials";
+
+const P = "/images/portfolio";
+
+// Services section: each service shows a real piece of work and links to its portfolio page
+const HOME_SERVICES = [
+  { title: "Branding & Identity", image: `${P}/logos/logos_1.webp`, href: "/our-work/artworks#logos" },
+  { title: "UI/UX Design", image: `${P}/websites/portfolio.webp`, href: "/our-work/websites" },
+  { title: "Product Design", image: `${P}/websites/e-commerce.jpg`, href: "/our-work/websites" },
+  { title: "Illustration", image: `${P}/artwork/artwork-10.webp`, href: "/our-work/artworks#illustrations" },
+  { title: "Comic & Graphic Novels", image: `${P}/comics/comics-1.jpg`, href: "/our-work/comics" },
+  { title: "Book Cover Design", image: `${P}/covers/covers-01.webp`, href: "/our-work/artworks#book-covers" },
+  { title: "Digital Graphics", image: `${P}/banners/banners-01.webp`, href: "/our-work/twitch#banners" },
+  { title: "Motion Design", image: `${P}/animations/animation-1.jpg`, href: "/our-work/animations" },
+];
+
+// Portfolio section: four featured pieces
+const HOME_WORK = [
+  { title: "Illustrations", sub: "Featured artwork", image: `${P}/artwork/artwork-10.webp`, href: "/our-work/artworks#illustrations" },
+  { title: "Book Covers", sub: "Featured covers", image: `${P}/covers/covers-01.webp`, href: "/our-work/artworks#book-covers" },
+  { title: "Logo Design", sub: "Featured logos", image: `${P}/logos/logos_1.webp`, href: "/our-work/artworks#logos" },
+  { title: "Comics", sub: "Featured comics", image: `${P}/comics/comics-1.jpg`, href: "/our-work/comics" },
+];
 
 export default function Home() {
   return (
@@ -37,14 +59,14 @@ export default function Home() {
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {SERVICES.map((s) => (
+            {HOME_SERVICES.map((s) => (
               <ImageCard
-                key={s.n}
+                key={s.title}
                 title={s.title}
-                sub="Explore service"
+                sub="See our work"
                 image={s.image}
                 aspect="aspect-[4/5]"
-                href="/services"
+                href={s.href}
               />
             ))}
           </div>
@@ -67,7 +89,7 @@ export default function Home() {
               image={w.image}
               aspect="aspect-[3/4]"
               titleClass="text-base"
-              href="/our-work"
+              href={w.href}
             />
           ))}
         </div>
@@ -100,7 +122,7 @@ export default function Home() {
       </Section>
 
       {/* Testimonials */}
-      <Testimonials/>
+      <Testimonials />
     </>
   );
 }
