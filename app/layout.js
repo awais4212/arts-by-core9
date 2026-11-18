@@ -2,6 +2,7 @@ import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PayNowButton from "@/components/PayNowButton";
 import { SITE_URL, SITE_NAME, SITE_DESC, SAME_AS } from "@/lib/site";
 
 const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
@@ -61,6 +62,7 @@ export default function RootLayout({ children }) {
         />
         <Header />
         <main>{children}</main>
+        <PayNowButton />
         <Footer />
       </body>
     </html>

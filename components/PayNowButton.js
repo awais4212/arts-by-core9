@@ -1,0 +1,141 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+// TODO: replace with your real payment links
+const METHODS = [
+  { name: "PayPal", href: "https://paypal.me/your-username", mark: "P" },
+  { name: "Stripe", href: "https://buy.stripe.com/your-payment-link", mark: "stripe" },
+  { name: "Wise", href: "https://wise.com/pay/me/your-username", mark: "7" },
+];
+
+const ExternalIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 4h6v6" />
+    <path d="M20 4l-9 9" />
+    <path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
+  </svg>
+);
+
+const WalletIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="6" width="20" height="14" rx="3" />
+    <path d="M2 10h20" />
+    <circle cx="17" cy="15" r="1.5" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+export default function PayNowButton() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const closeTimer = useRef(null);
+  const lastPointer = useRef("mouse");
+
+  const openMenu = () => {
+    clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  const closeMenu = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 150);
+  };
+
+  useEffect(() => {
+    const onClick = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(closeTimer.current);
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className="fixed bottom-6 right-6 z-50 flex flex-col items-end"
+      style={{ "--pay": "#e10613" }} // Core9 red
+      onPointerEnter={(e) => e.pointerType === "mouse" && openMenu()}
+      onPointerLeave={(e) => e.pointerType === "mouse" && closeMenu()}
+    >
+      <style>{`
+        @keyframes pay-glow {
+          0%, 100% { box-shadow: 0 0 22px rgba(225,6,19,.55), 0 0 0 0 rgba(225,6,19,.4); }
+          50% { box-shadow: 0 0 40px rgba(225,6,19,.9), 0 0 0 8px rgba(225,6,19,0); }
+        }
+      `}</style>
+
+      {/* dropdown */}
+      <div
+        className={`mb-3 w-64 origin-bottom-right rounded-2xl border border-white/10 bg-black/90 p-2 backdrop-blur-xl transition duration-300 ${
+          open ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-90 opacity-0"
+        }`}
+        style={{ boxShadow: "0 0 30px rgba(225,6,19,0.3)" }}
+        role="menu"
+        aria-hidden={!open}
+      >
+        {METHODS.map((m, i) => (
+          <a
+            key={m.name}
+            href={m.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            role="menuitem"
+            tabIndex={open ? 0 : -1}
+            style={{ transitionDelay: open ? `${i * 60}ms` : "0ms" }}
+            className={`group mb-2 flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-white transition duration-300 last:mb-0 hover:border-[var(--pay)] hover:bg-[var(--pay)]/10 ${
+              open ? "translate-x-0 opacity-100" : "translate-x-4 opacity-0"
+            }`}
+          >
+            <span className="grid h-9 w-12 place-items-center text-xl font-black italic">{m.mark}</span>
+            <span className="flex-1 font-semibold">{m.name}</span>
+            <span className="text-white/60 transition group-hover:text-[var(--pay)]">
+              <ExternalIcon />
+            </span>
+          </a>
+        ))}
+      </div>
+
+      {/* diamond pointer */}
+      <span
+        className={`mb-2 mr-10 h-3 w-3 rotate-45 bg-[var(--pay)] transition duration-300 ${
+          open ? "scale-100 opacity-100" : "scale-0 opacity-0"
+        }`}
+      />
+
+      {/* button */}
+      <button
+        onPointerDown={(e) => (lastPointer.current = e.pointerType)}
+        onClick={() => {
+          // mouse: hover already opens it, so click keeps it open; touch/keyboard: toggle
+          if (lastPointer.current === "mouse") setOpen(true);
+          else setOpen((o) => !o);
+          lastPointer.current = "keyboard";
+        }}
+        onFocus={() => {}}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="flex items-center gap-3 rounded-full bg-[var(--pay)] px-7 py-4 text-lg font-bold text-white transition hover:scale-105"
+        style={{ animation: "pay-glow 2.4s ease-in-out infinite" }}
+      >
+        <WalletIcon />
+        Pay Now
+        <svg
+          viewBox="0 0 24 24"
+          className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+    </div>
+  );
+}
