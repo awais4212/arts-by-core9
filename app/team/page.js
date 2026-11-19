@@ -28,14 +28,14 @@ const TEAM = [
   {
     name: "Emma",
     role: "Artist & Illustrator",
-    img: "/images/team/emma.jpg",
+    img: "/images/team/emma.png",
     bio: "Emma brings characters and stories to life through expressive illustration. From detailed character art to full scenes, she builds visual worlds that give a story or brand its own look and feel.",
     instagram: "https://www.instagram.com/__emma__0.1/",
   },
   {
     name: "Amelia Jones",
     role: "Writer · Illustrator · Creative Mind",
-    img: "/images/team/amelia-jones.jpg",
+    img: "/images/team/amelia-jones.png",
     bio: "Amelia combines storytelling with illustration, creating character art, book covers, and animation that match the story behind them. Her work gives authors and creators visuals with a clear voice and real personality.",
     instagram: "https://www.instagram.com/ameliajonesross.01/",
   },
