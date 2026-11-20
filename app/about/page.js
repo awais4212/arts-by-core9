@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PageHero, Section, Eyebrow, Heading, Button, Stat } from "@/components/ui";
 import SocialIcons from "@/components/SocialIcons";
+import TechStack from "@/components/TechStack";
 import { CATEGORIES, PORTFOLIO } from "@/lib/portfolio";
 import { PHILOSOPHY, STATS } from "@/lib/data";
 import { LOCATIONS } from "@/lib/locations";
@@ -162,6 +163,11 @@ export default function About() {
             </div>
           ))}
         </div>
+      </Section>
+
+      {/* Tools & tech stack */}
+      <Section>
+        <TechStack />
       </Section>
 
       {/* Studio stats */}
