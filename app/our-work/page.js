@@ -6,7 +6,7 @@ import LegacyWorkRedirect from "@/components/LegacyWorkRedirect";
 import { WORK_CATEGORIES } from "@/lib/work";
 
 export const metadata = {
-  title: "Portfolio — Artworks, Animations, Comics, Websites, Twitch & More | Arts by Core9",
+  title: "Portfolio — Artworks, Animations, Comics, Website Design, Twitch & More | Arts by Core9",
   description:
     "Browse the Arts by Core9 portfolio by category: artworks, animations, comics, websites, Twitch stuff, video editing and social media.",
   alternates: { canonical: "/our-work" },

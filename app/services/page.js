@@ -1,5 +1,5 @@
-import { PageHero, Section, Eyebrow, Heading, Button } from "@/components/ui";
-import ServiceRows from "@/components/ServiceRows";
+import { PageHero, Section, Button } from "@/components/ui";
+import ServiceTabs from "@/components/ServiceTabs";
 
 export const metadata = {
   title: "Services — Artworks, Animations, Comics, Websites, Twitch & More | Arts by Core9",
@@ -17,14 +17,7 @@ export default function Services() {
         text="From first sketch to final launch, we bring every part of your brand experience together."
       />
 
-      <Section>
-        <Eyebrow>OUR SERVICES</Eyebrow>
-        <Heading>Pick what you need</Heading>
-        <p className="mt-4 text-sm text-white/55">Tap a service to see what&apos;s included.</p>
-        <div className="mt-10">
-          <ServiceRows />
-        </div>
-      </Section>
+      <ServiceTabs />
 
       <Section className="!py-12">
         <div className="flex flex-wrap items-center justify-between gap-5">
