@@ -2,6 +2,7 @@ import { PageHero, Section, Eyebrow, Heading, Button, ImageCard } from "@/compon
 import CrossedTapes from "@/components/CrossedTapes";
 import { CLIENTS, STATS } from "@/lib/data";
 import Testimonials from "@/components/Testimonials";
+import AwardsRecognition from "@/components/AwardsRecognition";
 
 const P = "/images/portfolio";
 
@@ -109,6 +110,9 @@ export default function Home() {
           </ul>
         </div>
       </Section>
+
+      {/* Awards & Recognition */}
+      <AwardsRecognition />
 
       {/* Stats */}
       <Section className="!py-10">
