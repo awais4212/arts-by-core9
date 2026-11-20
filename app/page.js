@@ -3,6 +3,7 @@ import CrossedTapes from "@/components/CrossedTapes";
 import { CLIENTS, STATS } from "@/lib/data";
 import Testimonials from "@/components/Testimonials";
 import AwardsRecognition from "@/components/AwardsRecognition";
+import HomeMap from "@/components/HomeMap";
 
 const P = "/images/portfolio";
 
@@ -113,6 +114,9 @@ export default function Home() {
 
       {/* Awards & Recognition */}
       <AwardsRecognition />
+
+      {/* World map */}
+      <HomeMap />
 
       {/* Stats */}
       <Section className="!py-10">
