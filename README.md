@@ -1,28 +1,153 @@
-# Arts By Core9
+<div align="center">
 
-Website for **Arts By Core9**, a full-service creative agency offering branding & identity, UI/UX design, product design and illustration.
+# 🎨 Arts By Core9
 
-Built with **Next.js (App Router)** and **Tailwind CSS**.
+**Full-service creative agency website — branding & identity, UI/UX design, product design and illustration.**
 
-## Getting Started
+![Next.js](https://img.shields.io/badge/Next.js-App_Router-000000?logo=nextdotjs&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
+![Brand](https://img.shields.io/badge/Brand-%23E4001B-E4001B)
+[![Live Site](https://img.shields.io/badge/Live-arts--by--core9.vercel.app-E4001B?logo=vercel&logoColor=white)](https://arts-by-core9.vercel.app/)
+
+### 🌐 [View the live site → arts-by-core9.vercel.app](https://arts-by-core9.vercel.app/)
+
+[Quick Start](#-quick-start) · [Editing Content](#-editing-content) · [Promo Banner](#-promo-banner-10-off-tapes) · [Structure](#-project-structure) · [Deployment](#-deployment)
+
+</div>
+
+---
+
+## 📑 Table of Contents
+
+- [Quick Start](#-quick-start)
+- [Scripts](#-scripts)
+- [Editing Content](#-editing-content)
+- [Promo Banner (10% Off Tapes)](#-promo-banner-10-off-tapes)
+- [Project Structure](#-project-structure)
+- [Brand](#-brand)
+- [Deployment](#-deployment)
+- [Troubleshooting](#-troubleshooting)
+- [Checklist](#-checklist)
+
+---
+
+## 🚀 Quick Start
 
 ```bash
-# install dependencies
+# 1. install dependencies
 npm install
 
-# start the dev server
+# 2. start the dev server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Then open **[http://localhost:3000](http://localhost:3000)** in your browser.
+
+<details>
+<summary><b>▶ Run a production build locally</b></summary>
 
 ```bash
-# production build
 npm run build
 npm start
 ```
 
-## Project Structure
+</details>
+
+---
+
+## 🛠 Scripts
+
+| Command         | Description                   |
+| --------------- | ----------------------------- |
+| `npm run dev`   | Start development server      |
+| `npm run build` | Create a production build     |
+| `npm start`     | Run the production build      |
+| `npm run lint`  | Lint the code (if configured) |
+
+---
+
+## ✏️ Editing Content
+
+Most text and images are data-driven, so you rarely need to touch page code. Click a row to jump to the file.
+
+| To change…                                               | Edit                                  |
+| -------------------------------------------------------- | ------------------------------------- |
+| Services, featured work, clients, stats on the home page | [`lib/data.js`](lib/data.js)          |
+| Portfolio items                                          | [`lib/portfolio.js`](lib/portfolio.js) |
+| Location pages                                           | [`lib/locations.js`](lib/locations.js) |
+| Site name, URLs, contact details                         | [`lib/site.js`](lib/site.js)          |
+
+<details>
+<summary><b>▶ How do I add a new location page?</b></summary>
+
+1. Open `lib/locations.js` and add a new entry to the locations list.
+2. Give it a unique `slug`.
+3. The page is generated automatically at `/locations/<slug>` and appears in the locations list.
+
+</details>
+
+<details>
+<summary><b>▶ How do I add a new portfolio item?</b></summary>
+
+1. Open `lib/portfolio.js`.
+2. Add a new item (title, category, image).
+3. It shows up in the `/our-work` gallery automatically.
+
+</details>
+
+---
+
+## 🏷 Promo Banner (10% Off Tapes)
+
+The two crossing ticker tapes below the home page hero live in `components/CrossedTapes.js` and are rendered in `app/page.js`:
+
+```jsx
+</PageHero>
+
+<CrossedTapes />
+```
+
+<details>
+<summary><b>▶ Change the offer text</b></summary>
+
+Edit the constants at the top of `CrossedTapes.js`:
+
+```js
+const MESSAGE = "10% OFF ON ALL SERVICES";
+const SUB = "LET'S TALK";
+```
+
+</details>
+
+<details>
+<summary><b>▶ Adjust the look</b></summary>
+
+| Setting | Where                                         |
+| ------- | --------------------------------------------- |
+| Tilt    | `rotate-[3deg]` / `rotate-[-3deg]`            |
+| Speed   | `30s` in the `.tape-track` animation         |
+| Colors  | `bg-[#E4001B]` (brand red) and `bg-white`     |
+
+</details>
+
+<details>
+<summary><b>▶ Remove the promo when the offer ends</b></summary>
+
+- [ ] Delete the `<CrossedTapes />` line from `app/page.js`
+- [ ] Delete the `CrossedTapes` import from `app/page.js`
+- [ ] (Optional) Delete `components/CrossedTapes.js`
+
+</details>
+
+> The animation is pure CSS and is disabled automatically for visitors who prefer reduced motion.
+
+---
+
+## 🗂 Project Structure
+
+<details open>
+<summary><b>app/</b> — pages and routing</summary>
 
 ```
 app/
@@ -40,7 +165,14 @@ app/
 ├── our-work/            Portfolio page
 ├── products/            Products page
 └── services/            Services page
+```
 
+</details>
+
+<details>
+<summary><b>components/</b> — reusable UI</summary>
+
+```
 components/
 ├── BackToTop.js         Scroll-to-top button
 ├── ContactForm.js       Contact form
@@ -52,7 +184,14 @@ components/
 ├── SafeImage.js         Image wrapper with fallback handling
 ├── SocialIcons.js       Social media icons
 └── ui.js                Shared UI: PageHero, Section, Eyebrow, Heading, Button, ImageCard
+```
 
+</details>
+
+<details>
+<summary><b>lib/</b> — content and config</summary>
+
+```
 lib/
 ├── data.js              Services, home work, clients and stats content
 ├── locations.js         Location data (used by /locations and /locations/[slug])
@@ -60,58 +199,99 @@ lib/
 └── site.js              Site-wide config (name, URLs, contact details)
 ```
 
-## Editing Content
+</details>
 
-Most text and images are driven by data files, so you rarely need to touch page code:
+---
 
-| To change…                          | Edit                                   |
-| ----------------------------------- | -------------------------------------- |
-| Services, featured work, clients, stats on the home page | `lib/data.js`  |
-| Portfolio items                     | `lib/portfolio.js`                     |
-| Location pages                      | `lib/locations.js`                     |
-| Site name, URLs, contact details    | `lib/site.js`                          |
+## 🎯 Brand
 
-## Promo Banner (10% Off Tapes)
+| Token       | Value                         |
+| ----------- | ----------------------------- |
+| Primary red | `#E4001B`                     |
+| Background  | Near-black, with white text   |
 
-The two crossing ticker tapes below the home page hero live in `components/CrossedTapes.js` and are rendered in `app/page.js`:
+---
 
-```jsx
-</PageHero>
+## ☁️ Deployment
 
-<CrossedTapes />
+The site is **live on Vercel**: **[arts-by-core9.vercel.app](https://arts-by-core9.vercel.app/)**
+
+Every push to the connected branch triggers an automatic redeploy.
+
+<details>
+<summary><b>▶ How to publish changes</b></summary>
+
+```bash
+git add .
+git commit -m "Update content"
+git push
 ```
 
-**Change the offer text**: edit the constants at the top of `CrossedTapes.js`:
+Vercel builds the new version automatically. Pull requests and other branches get their own preview URLs.
 
-```js
-const MESSAGE = "10% OFF ON ALL SERVICES";
-const SUB = "LET'S TALK";
+</details>
+
+<details>
+<summary><b>▶ Check a build before pushing</b></summary>
+
+```bash
+npm run build
 ```
 
-**Adjust the look**:
+If this passes locally, the Vercel build should pass too.
 
-- Tilt: `rotate-[3deg]` / `rotate-[-3deg]`
-- Speed: `30s` in the `.tape-track` animation
-- Colors: `bg-[#E4001B]` (brand red) and `bg-white`
+</details>
 
-**Remove the promo when the offer ends**: delete the `<CrossedTapes />` line and its import from `app/page.js`.
+<details>
+<summary><b>▶ Redeploy from scratch (new Vercel project)</b></summary>
 
-The animation is pure CSS and is disabled automatically for visitors who prefer reduced motion.
+1. Push the repo to GitHub.
+2. Import it in [Vercel](https://vercel.com).
+3. Build with the default Next.js settings.
 
-## Brand
+</details>
 
-- Primary red: `#E4001B`
-- Background: near-black, with white text
+---
 
-## Deployment
+## 🩺 Troubleshooting
 
-The site can be deployed to [Vercel](https://vercel.com): push the repo, import it in Vercel, and it builds with the default Next.js settings.
+<details>
+<summary><b>▶ Port 3000 is already in use</b></summary>
 
-## Scripts
+```bash
+npm run dev -- -p 3001
+```
 
-| Command         | Description                    |
-| --------------- | ------------------------------ |
-| `npm run dev`   | Start development server       |
-| `npm run build` | Create a production build      |
-| `npm start`     | Run the production build       |
-| `npm run lint`  | Lint the code (if configured)  |
+</details>
+
+<details>
+<summary><b>▶ Changes aren't showing up</b></summary>
+
+Delete the `.next` folder and restart the dev server:
+
+```bash
+rm -rf .next
+npm run dev
+```
+
+</details>
+
+<details>
+<summary><b>▶ Images fail to load</b></summary>
+
+Images go through `components/SafeImage.js`, which shows a fallback when a source is broken. Check the image path or URL in the relevant `lib/` data file.
+
+</details>
+
+---
+
+## ✅ Checklist
+
+- [x] Deployed on Vercel ([arts-by-core9.vercel.app](https://arts-by-core9.vercel.app/))
+- [ ] Update contact details in `lib/site.js`
+- [ ] Review services, work, clients and stats in `lib/data.js`
+- [ ] Review portfolio items in `lib/portfolio.js`
+- [ ] Review location pages in `lib/locations.js`
+- [ ] Remove or update the promo tapes when the offer ends
+- [ ] Check [`/sitemap.xml`](https://arts-by-core9.vercel.app/sitemap.xml) and [`/robots.txt`](https://arts-by-core9.vercel.app/robots.txt) on the live site
+- [ ] (Optional) Connect a custom domain in Vercel
