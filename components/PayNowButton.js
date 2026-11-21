@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 // TODO: replace with your real payment links
 const METHODS = [
   { name: "PayPal", href: "https://paypal.me/your-username", mark: "P" },
-  { name: "Stripe", href: "https://buy.stripe.com/your-payment-link", mark: "stripe" },
+  { name: "Stripe", href: "https://buy.stripe.com/4gMcN5bvaapqaI2g3heIw01", mark: "stripe" },
   { name: "Wise", href: "https://wise.com/pay/me/your-username", mark: "7" },
 ];
 
