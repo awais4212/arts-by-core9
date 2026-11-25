@@ -59,7 +59,93 @@ export function CoreBadge() {
   );
 }
 
-export function PageHero({ eyebrow, lines, text, children, visual, large = false }) {
+/* ------------------------------------------------------------------ */
+/* Hero background: poster image + looping silk video.                 */
+/* Files live in /public/images: hero-silk.jpg, hero-silk.mp4          */
+/* ------------------------------------------------------------------ */
+const HERO_POSTER = "/images/hero-silk.jpg";
+const HERO_VIDEO = "/images/hero-silk.mp4";
+
+const HERO_CSS = `
+.trust-track{animation:trustScroll 30s linear infinite}
+@keyframes trustScroll{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){
+  .trust-track{animation:none}
+  .hero-silk-video{display:none}}
+`;
+
+function SilkBackground() {
+  return (
+    <div aria-hidden className="absolute inset-0 overflow-hidden bg-[#050507]">
+      {/* Poster shows instantly and stays as the fallback */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={HERO_POSTER}
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover object-right"
+      />
+      <video
+        className="hero-silk-video absolute inset-0 h-full w-full object-cover object-right"
+        src={HERO_VIDEO}
+        poster={HERO_POSTER}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+      />
+
+      {/* Fade on the left so the headline stays readable */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#050507] via-[#050507]/40 to-transparent" />
+      <div className="absolute inset-0 bg-[#050507]/40 lg:hidden" />
+      {/* Soft fade at the bottom so the hero blends into the next section */}
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#050507] to-transparent" />
+      <style dangerouslySetInnerHTML={{ __html: HERO_CSS }} />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Scrolling "featured in" strip along the bottom of the hero          */
+/* ------------------------------------------------------------------ */
+const TRUST = [
+  { name: "Forbes", cls: "font-serif text-[30px] font-bold tracking-tight" },
+  { name: "Financial Times", cls: "font-serif text-[24px] font-semibold tracking-tight" },
+  { name: "Inc. 5000", cls: "font-sans text-[28px] font-extrabold tracking-tight" },
+];
+
+const TRUST_MASK =
+  "linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)";
+
+function TrustStrip() {
+  const row = Array.from({ length: 4 }).flatMap(() => TRUST);
+  return (
+    <div className="absolute inset-x-0 bottom-0 z-10 pb-8">
+      <div
+        className="overflow-hidden"
+        style={{ WebkitMaskImage: TRUST_MASK, maskImage: TRUST_MASK }}
+      >
+        <ul className="trust-track flex w-max items-center">
+          {[0, 1].map((copy) =>
+            row.map((t, i) => (
+              <li
+                key={`${copy}-${i}`}
+                aria-hidden={copy === 1}
+                className={`shrink-0 whitespace-nowrap px-12 text-white/80 ${t.cls}`}
+              >
+                {t.name}
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export function PageHero({ eyebrow, lines, text, children, visual, trust = false, large = false }) {
   const content = (
     <>
       <Eyebrow>{eyebrow}</Eyebrow>
@@ -91,29 +177,24 @@ export function PageHero({ eyebrow, lines, text, children, visual, large = false
     );
   }
 
-  // Full-bleed image running to the right edge of the screen
-  return (
-    <section className="relative overflow-hidden">
-      <div className="absolute inset-y-0 right-0 w-full lg:w-[62%]">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#3a0008] to-[#0b0b0d]" />
-        <SafeImage
-          src="/images/hero.png"
-          alt="Arts by Core9 hero artwork"
-          bright="brightness-125"
-          className="lg:object-right"
-        />
-        {/* Lighter fade on the left so the artwork stays bright */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#050507] via-[#050507]/10 to-transparent" />
-        <div className="absolute inset-0 bg-[#050507]/50 lg:hidden" />
-      </div>
+  // Full-screen hero (when `large`): fills the viewport and tucks under the 88px header
+  const heightClass = large ? "min-h-[100svh]" : "min-h-[380px] md:min-h-[440px]";
 
+  return (
+    <section className={`relative overflow-hidden ${large ? "-mt-[88px]" : ""}`}>
+      <SilkBackground />
       <Container
-        className={`relative z-10 flex items-center py-12 ${
-          large ? "min-h-[520px] md:min-h-[600px]" : "min-h-[380px] md:min-h-[440px]"
+        className={`relative z-10 flex items-center ${heightClass} ${
+          large
+            ? `pt-[88px] ${trust ? "pb-32" : "pb-12"}`
+            : trust
+            ? "pt-12 pb-32"
+            : "py-12"
         }`}
       >
-        <div className="max-w-[560px]">{content}</div>
+        <div className="max-w-[640px]">{content}</div>
       </Container>
+      {trust && <TrustStrip />}
     </section>
   );
 }

@@ -1,22 +1,22 @@
 import { PageHero, Section, Eyebrow, Heading, Button, ImageCard } from "@/components/ui";
-import CrossedTapes from "@/components/CrossedTapes";
 import { CLIENTS, STATS } from "@/lib/data";
 import Testimonials from "@/components/Testimonials";
 import AwardsRecognition from "@/components/AwardsRecognition";
 import HomeMap from "@/components/HomeMap";
 
 const P = "/images/portfolio";
+const S = "/images/services";
 
 // Services section: each service shows a real piece of work and links to its portfolio page
 const HOME_SERVICES = [
-  { title: "Branding & Identity", image: `${P}/logos/logos_1.webp`, href: "/our-work/artworks#logos" },
-  { title: "UI/UX Design", image: `${P}/websites/portfolio.webp`, href: "/our-work/websites" },
-  { title: "Product Design", image: `${P}/websites/e-commerce.jpg`, href: "/our-work/websites" },
-  { title: "Illustration", image: `${P}/artwork/artwork-10.webp`, href: "/our-work/artworks#illustrations" },
-  { title: "Comic & Graphic Novels", image: `${P}/comics/comics-1.jpg`, href: "/our-work/comics" },
-  { title: "Book Cover Design", image: `${P}/covers/covers-01.webp`, href: "/our-work/artworks#book-covers" },
-  { title: "Digital Graphics", image: `${P}/banners/banners-01.webp`, href: "/our-work/twitch#banners" },
-  { title: "Motion Design", image: `${P}/animations/animation-1.jpg`, href: "/our-work/animations" },
+  { title: "Branding & Identity", image: `${S}/branding-identity.webp`, href: "/our-work/artworks#logos" },
+  { title: "UI/UX Design", image: `${S}/ui-ux-design.webp`, href: "/our-work/websites" },
+  { title: "Product Design", image: `${S}/product-design.webp`, href: "/our-work/websites" },
+  { title: "Illustration", image: `${S}/illustration.webp`, href: "/our-work/artworks#illustrations" },
+  { title: "Comic & Graphic Novels", image: `${S}/comic-graphic-novels.webp`, href: "/our-work/comics" },
+  { title: "Book Cover Design", image: `${S}/book-cover-design.webp`, href: "/our-work/artworks#book-covers" },
+  { title: "Digital Graphics", image: `${S}/digital-graphics.webp`, href: "/our-work/twitch#banners" },
+  { title: "Motion Design", image: `${S}/motion-design.webp`, href: "/our-work/animations" },
 ];
 
 // Portfolio section: four featured pieces
@@ -32,6 +32,7 @@ export default function Home() {
     <>
       <PageHero
         large
+        trust
         eyebrow="CREATIVE AGENCY"
         lines={[
           "Design. Illustrate.",
@@ -46,9 +47,6 @@ export default function Home() {
           Explore Our Work <span className="text-xs">▶</span>
         </Button>
       </PageHero>
-
-      {/* Promo tapes: 10% off */}
-      <CrossedTapes />
 
       {/* Services */}
       <Section>

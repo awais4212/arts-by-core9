@@ -78,7 +78,9 @@ export default function Header() {
           className={`mx-auto flex items-center justify-between px-4 transition-all duration-500 ease-out md:px-6 ${
             scrolled
               ? "h-[64px] max-w-[1120px] rounded-full border border-white/10 bg-[#0a0a0c]/70 shadow-[0_10px_40px_-15px_rgba(228,0,27,0.45)] backdrop-blur-xl"
-              : "h-[88px] max-w-[1200px] rounded-none border-b border-white/10 bg-transparent"
+              : `h-[88px] max-w-[1200px] rounded-none border-b bg-transparent ${
+                  pathname === "/" ? "border-transparent" : "border-white/10"
+                }`
           }`}
         >
           {/* Logo */}

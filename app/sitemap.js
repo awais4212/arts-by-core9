@@ -2,6 +2,8 @@ import { SITE_URL } from "@/lib/site";
 import { LOCATIONS } from "@/lib/locations";
 import { WORK_CATEGORIES } from "@/lib/work";
 
+export const dynamic = "force-static";
+
 // Update this date when you make significant content changes.
 const LAST_UPDATED = "2026-11-18";
 

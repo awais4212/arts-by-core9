@@ -10,6 +10,41 @@ import BackToTop from "./BackToTop";
 const fade =
   "[mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]";
 
+// Contact details
+const PHONE_DISPLAY = "+1 737-294-6348";
+const PHONE_HREF = "tel:+17372946348";
+const ADDRESS_LINES = [
+  "San Jose, CA, United States",
+  "2150 N First St #95131 Ste 400 3004, San Jose, CA 95131",
+];
+
+// Footer columns without "Products"
+const COLS = FOOTER_COLS.filter(
+  (col) => col.title.trim().toLowerCase() !== "products"
+);
+
+function UsFlag() {
+  return (
+    <svg
+      aria-label="United States flag"
+      role="img"
+      viewBox="0 0 28 20"
+      className="h-5 w-7 shrink-0 overflow-hidden rounded-[3px]"
+    >
+      <rect width="28" height="20" fill="#fff" />
+      {[0, 2, 4, 6, 8, 10, 12].map((i) => (
+        <rect key={i} y={i * (20 / 13)} width="28" height={20 / 13} fill="#B22234" />
+      ))}
+      <rect width="12" height={(20 / 13) * 7} fill="#3C3B6E" />
+      {[0, 1, 2, 3].map((r) =>
+        [0, 1, 2].map((c) => (
+          <circle key={`${r}-${c}`} cx={2.2 + c * 3.8} cy={1.8 + r * 2.9} r="0.6" fill="#fff" />
+        ))
+      )}
+    </svg>
+  );
+}
+
 // Scrolling ticker of locations. Every name is a real link (the 2nd copy is only for the loop).
 function LocationTicker() {
   return (
@@ -66,7 +101,7 @@ export default function Footer() {
         </Reveal>
 
         {/* Link columns */}
-        <div className="mt-14 grid gap-10 md:grid-cols-[1.2fr_1fr_1fr_1fr_1fr]">
+        <div className="mt-14 grid gap-10 md:grid-cols-[1.2fr_1fr_1fr_1fr_1.4fr]">
           <Reveal>
             <Image src="/logo.png" alt="Arts by Core9" width={220} height={70} className="h-14 w-auto" />
             <p className="mt-4 text-sm text-white/70">Creative ideas. Made unforgettable.</p>
@@ -81,7 +116,7 @@ export default function Footer() {
             </a>
           </Reveal>
 
-          {FOOTER_COLS.map((col, i) => (
+          {COLS.map((col, i) => (
             <Reveal key={col.title} delay={(i + 1) * 90}>
               <h4 className="mb-4 text-lg font-semibold">{col.title}</h4>
               <ul className="space-y-2.5">
@@ -99,6 +134,27 @@ export default function Footer() {
               </ul>
             </Reveal>
           ))}
+
+          {/* Contact us */}
+          <Reveal delay={(COLS.length + 1) * 90}>
+            <h4 className="mb-4 text-lg font-semibold">Contact us</h4>
+            <div className="flex items-start gap-3">
+              <UsFlag />
+              <div>
+                <a
+                  href={PHONE_HREF}
+                  className="text-[15px] font-medium text-white transition hover:text-[#E4001B]"
+                >
+                  {PHONE_DISPLAY}
+                </a>
+                <address className="mt-2 text-[13px] not-italic leading-relaxed text-white/70">
+                  {ADDRESS_LINES.map((line) => (
+                    <div key={line}>{line}</div>
+                  ))}
+                </address>
+              </div>
+            </div>
+          </Reveal>
         </div>
 
         {/* Location ticker */}
