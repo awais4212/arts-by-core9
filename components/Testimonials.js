@@ -5,47 +5,53 @@ import { REVIEWS } from "@/lib/testimonials";
 import { Container, Eyebrow, Heading, Button } from "./ui";
 
 const fade =
-  "[mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]";
+  "[mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]";
 
 // Turns the white review screenshots into dark ones: white background -> black, dark text -> white.
 // hue-rotate puts the colours (green stars) back to normal. Remove this class to go back to white cards.
 const DARK = "[filter:invert(1)_hue-rotate(180deg)_contrast(1.08)]";
 
 const ALL = REVIEWS.map((_, i) => i);
-// Row 2 starts halfway through the list so the two rows never look identical
-const ROW_ONE = ALL;
-const ROW_TWO = [...ALL.slice(Math.floor(ALL.length / 2)), ...ALL.slice(0, Math.floor(ALL.length / 2))];
 
-function Row({ order, reverse = false, speed, onOpen }) {
+// Repeat the list until one half of the loop is wide enough to fill big screens
+const BASE = ALL.length
+  ? Array.from({ length: Math.max(1, Math.ceil(8 / ALL.length)) }).flatMap(() => ALL)
+  : [];
+
+function Row({ onOpen }) {
+  // Keep the pace calm no matter how many reviews there are
+  const speed = Math.max(45, BASE.length * 7);
+
   return (
     <div className="reviews-row overflow-hidden">
       <div className={fade}>
-        <div
-          className={`reviews-track flex w-max items-center gap-5 py-3 ${reverse ? "reverse" : ""}`}
-          style={{ "--speed": `${speed}s` }}
-        >
-          {/* Two copies of the row make the loop seamless */}
+        <div className="reviews-track flex w-max items-center gap-6 py-8" style={{ "--speed": `${speed}s` }}>
+          {/* Two copies make the loop seamless */}
           {[0, 1].map((copy) =>
-            order.map((i) => (
+            BASE.map((i, k) => (
               <button
-                key={`${copy}-${i}`}
+                key={`${copy}-${k}`}
                 onClick={() => onOpen(i)}
                 aria-hidden={copy === 1}
                 tabIndex={copy === 1 ? -1 : 0}
                 aria-label={`Open client review ${i + 1}`}
-                className="group relative h-[200px] w-[310px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-black shadow-lg transition duration-300 hover:-translate-y-1.5 hover:scale-[1.03] hover:border-[#E4001B] hover:shadow-[0_18px_40px_-14px_rgba(228,0,27,0.6)] focus-visible:border-[#E4001B] md:h-[225px] md:w-[370px]"
+                className="review-card group relative h-[230px] w-[340px] shrink-0 overflow-hidden rounded-3xl border border-white/15 bg-black shadow-[0_20px_50px_-25px_rgba(0,0,0,0.9)] transition duration-500 hover:-translate-y-2 hover:scale-[1.04] hover:border-[#E4001B] hover:shadow-[0_25px_60px_-15px_rgba(228,0,27,0.65)] focus-visible:border-[#E4001B] md:h-[280px] md:w-[440px]"
               >
                 <Image
                   src={REVIEWS[i].src}
                   alt={REVIEWS[i].alt}
                   fill
-                  sizes="370px"
+                  sizes="440px"
                   draggable={false}
-                  className={`object-contain ${DARK}`}
+                  className={`object-contain p-1 ${DARK}`}
                 />
-                {/* Small "view" hint on hover */}
-                <span className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-xs opacity-0 backdrop-blur transition duration-300 group-hover:opacity-100">
-                  ⤢
+
+                {/* Red accent line on hover */}
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#E4001B] via-[#ff4d63] to-[#E4001B] transition duration-500 group-hover:scale-x-100" />
+
+                {/* "Read" hint on hover */}
+                <span className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-[11px] font-medium text-white opacity-0 backdrop-blur transition duration-300 group-hover:opacity-100">
+                  Read full review <span aria-hidden>⤢</span>
                 </span>
               </button>
             ))
@@ -78,43 +84,64 @@ export default function Testimonials() {
   }, [openIndex, total]);
 
   return (
-    <section className="overflow-hidden border-t border-white/10 py-14 md:py-20">
+    <section className="relative overflow-hidden border-t border-white/10 py-16 md:py-24">
       {/* Animation styles live here so no other file needs changing */}
       <style>{`
         @keyframes reviews-scroll { to { transform: translateX(-50%); } }
         .reviews-track { animation: reviews-scroll var(--speed, 60s) linear infinite; }
-        .reviews-track.reverse { animation-direction: reverse; }
         .reviews-row:hover .reviews-track,
         .reviews-row:focus-within .reviews-track,
         .reviews-row:active .reviews-track { animation-play-state: paused; }
+        @keyframes reviews-glow {
+          0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(1); }
+          50% { opacity: .9; transform: translate(-50%, -50%) scale(1.12); }
+        }
+        .reviews-glow { animation: reviews-glow 7s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
           .reviews-row { overflow-x: auto; }
           .reviews-track { animation: none; }
+          .reviews-glow { animation: none; }
         }
       `}</style>
 
-      <Container>
+      {/* Red ambient glow behind the row */}
+      <div
+        aria-hidden
+        className="reviews-glow pointer-events-none absolute left-1/2 top-[62%] h-[320px] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E4001B]/25 blur-[120px]"
+      />
+
+      <Container className="relative">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <Eyebrow>REVIEWS</Eyebrow>
-            <Heading>Loved by creators and brands</Heading>
+            <Heading>
+              Loved by creators <span className="text-[#E4001B]">and brands</span>
+            </Heading>
             <p className="mt-4 max-w-[480px] text-sm leading-relaxed text-white/60">
-              Words from the people we have worked with. Hover to pause, click to read.
+              Real words from the people we have worked with. Hover to pause, click to read.
             </p>
           </div>
-          <Button href="/contact">Start your project →</Button>
+
+          <div className="flex flex-col items-start gap-4 md:items-end">
+            {total > 0 && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs text-white/80 backdrop-blur">
+                <span className="h-2 w-2 rounded-full bg-[#E4001B] shadow-[0_0_10px_2px_#E4001B]" />
+                {total} verified client reviews
+              </span>
+            )}
+            <Button href="/contact">Start your project →</Button>
+          </div>
         </div>
       </Container>
 
-      <div className="mt-10 space-y-2">
-        <Row order={ROW_ONE} speed={75} onOpen={setOpenIndex} />
-        <Row order={ROW_TWO} reverse speed={90} onOpen={setOpenIndex} />
+      <div className="relative mt-8">
+        <Row onOpen={setOpenIndex} />
       </div>
 
       {/* Full-size review */}
       {openIndex !== null && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
           onClick={() => setOpenIndex(null)}
         >
           <button
@@ -146,7 +173,7 @@ export default function Testimonials() {
           </button>
 
           <div className="flex max-h-full flex-col items-center" onClick={(e) => e.stopPropagation()}>
-            <div className="overflow-hidden rounded-2xl border border-white/15 bg-black">
+            <div className="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-[0_30px_80px_-20px_rgba(228,0,27,0.5)]">
               <Image
                 src={REVIEWS[openIndex].src}
                 alt={REVIEWS[openIndex].alt}
