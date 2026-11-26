@@ -7,7 +7,7 @@ const METHODS = [
   { name: "PayPal", href: "https://paypal.me/your-username", mark: "P" },
   { name: "Stripe", href: "https://buy.stripe.com/4gMcN5bvaapqaI2g3heIw01", mark: "stripe" },
   { name: "Wise", href: "https://wise.com/pay/me/your-username", mark: "7" },
-  { name: "Payoneer", href: "https://link.payoneer.com/your-payment-link", mark: "Pn" },
+  { name: "Payoneer", href: "https://link.payoneer.com/Token?t=6918887D808B40FDB07E3DE4A210DA86&src=pl", mark: "P" },
 ];
 
 const ExternalIcon = () => (
