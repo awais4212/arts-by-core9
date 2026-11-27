@@ -18,7 +18,7 @@
 
 ---
 
-## 📑 Table of Contents
+## 📑 Table of Content
 
 - [Quick Start](#-quick-start)
 - [Scripts](#-scripts)
