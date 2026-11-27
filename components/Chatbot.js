@@ -2,29 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// ⚠️ Set this to your real Instagram profile link
+// Used only for the error fallback button
 const INSTAGRAM_URL = "https://www.instagram.com/artsbycore9/";
 
 // Logo shown in the chat header (file in /public)
-const LOGO_SRC = "/logo.png";
+const LOGO_SRC = "/icon.png";
 
 const WELCOME = {
   role: "assistant",
   content: "Hi! Welcome to Arts by Core9. How can I help you today?",
 };
 
-const HANDOFF_TEXT =
-  "Of course! Our team would love to help you personally. Message us on Instagram and a team member will get back to you.";
-
 const QUICK_REPLIES = [
   "What services do you offer?",
   "I'd like a quote",
   "Talk to a team member",
 ];
-
-// Detects when a visitor wants a real person
-const WANTS_HUMAN =
-  /\b(human|real person|team member|representative|live agent|live chat|customer support|speak to (someone|a person|somebody)|talk to (someone|a person|somebody|the team|your team|a team)|speak with (someone|a person|the team)|contact (the )?team)\b/i;
 
 export default function Chatbot() {
   const [open, setOpen] = useState(false);
@@ -43,28 +36,18 @@ export default function Chatbot() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  function openInstagram() {
-    window.open(INSTAGRAM_URL, "_blank", "noopener,noreferrer");
+  function openLink(url) {
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   async function send(textOverride) {
     const text = (textOverride ?? input).trim();
     if (!text || loading) return;
 
+    const history = messages.map(({ role, content }) => ({ role, content }));
+
     setMessages((prev) => [...prev, { role: "user", content: text }]);
     setInput("");
-
-    // Visitor wants a real person -> hand off to Instagram
-    if (WANTS_HUMAN.test(text)) {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: HANDOFF_TEXT, handoff: true },
-      ]);
-      return;
-    }
-
-    // Only real chat turns go to the AI (no handoff cards)
-    const history = messages.filter((m) => !m.handoff);
     setLoading(true);
 
     try {
@@ -88,7 +71,11 @@ export default function Chatbot() {
 
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: data.reply || "Sorry, I had no response." },
+        {
+          role: "assistant",
+          content: data.reply || "Sorry, I had no response.",
+          links: data.links || [],
+        },
       ]);
     } catch (err) {
       console.error(err);
@@ -98,7 +85,9 @@ export default function Chatbot() {
           role: "assistant",
           content:
             "Sorry, something went wrong. Please try again, or message our team directly on Instagram.",
-          handoff: true,
+          links: [
+            { type: "instagram", label: "Chat with us on Instagram", url: INSTAGRAM_URL },
+          ],
         },
       ]);
     } finally {
@@ -151,12 +140,16 @@ export default function Chatbot() {
               <div key={i} className={`c9-row ${m.role}`}>
                 <div className={`c9-bubble ${m.role}`}>
                   {m.role === "assistant" ? renderContent(m.content) : m.content}
-                  {m.handoff && (
-                    <button className="c9-insta" onClick={openInstagram}>
-                      <InstagramIcon />
-                      Chat with us on Instagram
+                  {m.links?.map((l) => (
+                    <button
+                      key={l.url}
+                      className={`c9-linkbtn c9-linkbtn-${l.type}`}
+                      onClick={() => openLink(l.url)}
+                    >
+                      {l.type === "instagram" && <InstagramIcon />}
+                      {l.label}
                     </button>
-                  )}
+                  ))}
                 </div>
               </div>
             ))}
@@ -232,15 +225,30 @@ export default function Chatbot() {
   );
 }
 
-// Turns **bold** and "* item" / "- item" bullets into clean elements
+// Turns **bold** and raw URLs into clean elements
 function renderInline(text) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-      <strong key={i}>{part.slice(2, -2)}</strong>
-    ) : (
-      part.replace(/\*/g, "")
-    )
-  );
+  return text.split(/(\*\*[^*]+\*\*|https?:\/\/[^\s)]+)/g).map((part, i) => {
+    if (!part) return null;
+
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+
+    if (/^https?:\/\//.test(part)) {
+      const clean = part.replace(/[.,!?;:]+$/, "");
+      const trail = part.slice(clean.length);
+      return (
+        <span key={i}>
+          <a href={clean} target="_blank" rel="noopener noreferrer" className="c9-link">
+            {clean}
+          </a>
+          {trail}
+        </span>
+      );
+    }
+
+    return part.replace(/\*/g, "");
+  });
 }
 
 function renderContent(text) {
@@ -375,6 +383,8 @@ const css = `
 .c9-bubble ul { margin: 0 0 8px; padding-left: 18px; }
 .c9-bubble li { margin-bottom: 5px; }
 .c9-bubble strong { color: #fff; font-weight: 600; }
+.c9-link { color: #ff5a67; text-decoration: underline; word-break: break-all; }
+.c9-link:hover { color: #ff8a93; }
 .c9-head-text { flex: 1; min-width: 0; }
 .c9-title { font-weight: 600; font-size: 15px; }
 .c9-status { font-size: 11.5px; color: #a1a1aa; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
@@ -427,7 +437,7 @@ const css = `
   border-bottom-left-radius: 4px;
 }
 
-.c9-insta {
+.c9-linkbtn {
   margin-top: 10px;
   width: 100%;
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -439,10 +449,15 @@ const css = `
   font-size: 13.5px;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 45%, #8134af 80%, #515bd4 100%);
+  background: linear-gradient(145deg, #ff2d3d, #b3000f);
   transition: transform 0.15s, filter 0.15s;
 }
-.c9-insta:hover { transform: translateY(-1px); filter: brightness(1.1); }
+.c9-linkbtn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+.c9-linkbtn-instagram {
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 45%, #8134af 80%, #515bd4 100%);
+}
+.c9-linkbtn-behance { background: linear-gradient(135deg, #1769ff, #0b3fb3); }
+.c9-linkbtn-discord { background: linear-gradient(135deg, #5865f2, #3b45c4); }
 
 .c9-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 .c9-chip {
