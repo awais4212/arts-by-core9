@@ -24,6 +24,28 @@ export function Eyebrow({ children }) {
   );
 }
 
+// Home hero eyebrow: glowing pill badge with a star icon, shine sweep and fading underline
+function HeroEyebrow({ children }) {
+  return (
+    <div className="mb-7">
+      <div className="eyebrow-badge relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-[#E4001B]/50 bg-[#E4001B]/10 py-2 pl-2 pr-5 shadow-[0_0_28px_-6px_rgba(228,0,27,0.7)] backdrop-blur-md">
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#E4001B] text-white shadow-[0_0_12px_rgba(228,0,27,0.9)]">
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z" />
+          </svg>
+        </span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white sm:text-xs">
+          {children}
+        </span>
+      </div>
+      <span
+        aria-hidden
+        className="mt-3 block h-px w-full max-w-[260px] bg-gradient-to-r from-[#E4001B] via-[#E4001B]/40 to-transparent shadow-[0_0_10px_rgba(228,0,27,0.6)]"
+      />
+    </div>
+  );
+}
+
 export function Heading({ children, className = "" }) {
   return (
     <h2 className={`text-3xl font-semibold leading-tight tracking-tight md:text-[40px] ${className}`}>
@@ -72,8 +94,25 @@ const HERO_CSS = `
 @keyframes trustScroll{
   0%{transform:translateX(0)}
   100%{transform:translateX(-50%)}}
+
+/* Shine sweeping across the "Award-winning agency" badge */
+.eyebrow-badge::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);
+  transform:translateX(-130%);
+  animation:eyebrowShine 4.5s ease-in-out infinite;
+}
+@keyframes eyebrowShine{
+  0%,55%{transform:translateX(-130%)}
+  90%,100%{transform:translateX(130%)}
+}
+
 @media (prefers-reduced-motion:reduce){
   .trust-track{animation:none}
+  .eyebrow-badge::after{animation:none}
   .hero-silk-video{display:none}}
 `;
 
@@ -166,7 +205,7 @@ export function PageHero({
 }) {
   const content = (
     <>
-      <Eyebrow>{eyebrow}</Eyebrow>
+      {large ? <HeroEyebrow>{eyebrow}</HeroEyebrow> : <Eyebrow>{eyebrow}</Eyebrow>}
       <h1
         className={`font-semibold leading-[1.1] tracking-tight ${
           large ? "text-4xl md:text-[56px]" : "text-4xl md:text-5xl"
