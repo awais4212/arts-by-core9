@@ -71,7 +71,16 @@ export function HeroAwardsPanel() {
     <aside aria-label="Awards and recognition">
       <style>{ROW_CSS}</style>
 
-      {/* Badge row (no background panel, no label) */}
+      {/* Heading */}
+      <div className="mb-4 flex items-center justify-center gap-4">
+        <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#E4001B] sm:w-16" />
+        <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-white/70">
+          Awards &amp; Recognition
+        </p>
+        <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#E4001B] sm:w-16" />
+      </div>
+
+      {/* Badge row (no background panel) */}
       <ul className="flex items-center gap-3 xl:gap-4">
         {AWARDS.map((a, i) => (
           <li key={a.src} className="ha-in" style={{ "--i": i }}>
@@ -122,6 +131,15 @@ export function HeroAwardsStrip() {
   return (
     <div role="group" aria-label="Awards and recognition" className="mt-9 lg:hidden">
       <style>{STRIP_CSS}</style>
+
+      {/* Heading */}
+      <div className="mb-3 flex items-center justify-center gap-3">
+        <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#E4001B]" />
+        <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-white/70">
+          Awards &amp; Recognition
+        </p>
+        <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#E4001B]" />
+      </div>
 
       <div className="hs-mask overflow-hidden py-1">
         <ul className="hs-track flex w-max">

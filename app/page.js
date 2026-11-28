@@ -1,23 +1,11 @@
 import { PageHero, Section, Eyebrow, Heading, Button, ImageCard } from "@/components/ui";
 import { CLIENTS, STATS } from "@/lib/data";
 import Testimonials from "@/components/Testimonials";
-import AwardsRecognition from "@/components/AwardsRecognition";
-import HomeMap from "@/components/HomeMap";
+import PartnersPlatforms from "@/components/PartnersPlatforms";
+import ServicesSection from "../components/SevicesSection";
+import HomeMap from "../components/HomeMap";
 
 const P = "/images/portfolio";
-const S = "/images/services";
-
-// Services section: each service shows a real piece of work and links to its portfolio page
-const HOME_SERVICES = [
-  { title: "Branding & Identity", image: `${S}/branding-identity.webp`, href: "/our-work/artworks#logos" },
-  { title: "UI/UX Design", image: `${S}/ui-ux-design.webp`, href: "/our-work/websites" },
-  { title: "Product Design", image: `${S}/product-design.webp`, href: "/our-work/websites" },
-  { title: "Illustration", image: `${S}/illustration.webp`, href: "/our-work/artworks#illustrations" },
-  { title: "Comic & Graphic Novels", image: `${S}/comic-graphic-novels.webp`, href: "/our-work/comics" },
-  { title: "Book Cover Design", image: `${S}/book-cover-design.webp`, href: "/our-work/artworks#book-covers" },
-  { title: "Digital Graphics", image: `${S}/digital-graphics.webp`, href: "/our-work/twitch#banners" },
-  { title: "Motion Design", image: `${S}/motion-design.webp`, href: "/our-work/animations" },
-];
 
 // Portfolio section: four featured pieces
 const HOME_WORK = [
@@ -50,29 +38,7 @@ export default function Home() {
       </PageHero>
 
       {/* Services */}
-      <Section>
-        <div className="grid gap-10 lg:grid-cols-[300px_1fr]">
-          <div>
-            <Eyebrow>OUR SERVICES</Eyebrow>
-            <Heading>End-to-end creative solutions</Heading>
-            <p className="mt-5 text-sm leading-relaxed text-white/60">
-              From bold branding to captivating illustrations, we turn ideas into impactful designs.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {HOME_SERVICES.map((s) => (
-              <ImageCard
-                key={s.title}
-                title={s.title}
-                sub="See our work"
-                image={s.image}
-                aspect="aspect-[4/5]"
-                href={s.href}
-              />
-            ))}
-          </div>
-        </div>
-      </Section>
+      <ServicesSection />
 
       {/* Work */}
       <Section>
@@ -111,8 +77,8 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* Awards & Recognition */}
-      <AwardsRecognition />
+      {/* Partners & Platforms */}
+      <PartnersPlatforms />
 
       {/* World map */}
       <HomeMap />
