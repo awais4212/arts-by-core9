@@ -18,6 +18,9 @@ const ADDRESS_LINES = [
   "2150 N First St #95131 Ste 400 3004, San Jose, CA 95131",
 ];
 
+// Opens your exact Google Maps location (new tab; opens the Maps app on phones)
+const MAP_HREF = "https://maps.app.goo.gl/Ps26bv68aEriEdPn9";
+
 // Footer columns without "Products"
 const COLS = FOOTER_COLS.filter(
   (col) => col.title.trim().toLowerCase() !== "products"
@@ -105,15 +108,6 @@ export default function Footer() {
           <Reveal>
             <Image src="/logo.png" alt="Arts by Core9" width={220} height={70} className="h-14 w-auto" />
             <p className="mt-4 text-sm text-white/70">Creative ideas. Made unforgettable.</p>
-            <a
-              href={`mailto:${EMAIL}`}
-              className="group mt-4 inline-flex items-center gap-1.5 text-sm text-[#E4001B]"
-            >
-              <span className="underline decoration-[#E4001B]/40 underline-offset-4 transition group-hover:decoration-[#E4001B]">
-                {EMAIL}
-              </span>
-              <span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
-            </a>
           </Reveal>
 
           {COLS.map((col, i) => (
@@ -148,10 +142,27 @@ export default function Footer() {
                   {PHONE_DISPLAY}
                 </a>
                 <address className="mt-2 text-[13px] not-italic leading-relaxed text-white/70">
-                  {ADDRESS_LINES.map((line) => (
-                    <div key={line}>{line}</div>
-                  ))}
+                  <a
+                    href={MAP_HREF}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open our address in Google Maps"
+                    className="block transition hover:text-white"
+                  >
+                    {ADDRESS_LINES.map((line) => (
+                      <div key={line}>{line}</div>
+                    ))}
+                  </a>
                 </address>
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="group mt-3 inline-flex items-center gap-1.5 text-[13px] text-[#E4001B]"
+                >
+                  <span className="underline decoration-[#E4001B]/40 underline-offset-4 transition group-hover:decoration-[#E4001B]">
+                    {EMAIL}
+                  </span>
+                  <span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
+                </a>
               </div>
             </div>
           </Reveal>

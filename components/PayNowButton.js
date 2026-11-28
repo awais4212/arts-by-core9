@@ -2,13 +2,82 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// TODO: replace with your real payment links
+// TODO: replace the PayPal and Wise placeholder links with your real ones
 const METHODS = [
   { name: "PayPal", href: "https://paypal.me/your-username", mark: "P" },
   { name: "Stripe", href: "https://buy.stripe.com/4gMcN5bvaapqaI2g3heIw01", mark: "stripe" },
   { name: "Wise", href: "https://wise.com/pay/me/your-username", mark: "7" },
   { name: "Payoneer", href: "https://link.payoneer.com/Token?t=6918887D808B40FDB07E3DE4A210DA86&src=pl", mark: "P" },
 ];
+
+const FONT = "Arial, Helvetica, sans-serif";
+
+// Simplified brand badges (64x36), drawn inline so no image files are needed
+const LOGOS = {
+  PayPal: (
+    <svg viewBox="0 0 64 36" className="h-full w-full" aria-hidden="true">
+      <rect width="64" height="36" fill="#ffffff" />
+      <text x="25" y="28" fontSize="26" fontWeight="900" fontStyle="italic" fill="#009cde" fontFamily={FONT}>
+        P
+      </text>
+      <text x="20" y="26" fontSize="26" fontWeight="900" fontStyle="italic" fill="#003087" fontFamily={FONT}>
+        P
+      </text>
+    </svg>
+  ),
+  Stripe: (
+    <svg viewBox="0 0 64 36" className="h-full w-full" aria-hidden="true">
+      <rect width="64" height="36" fill="#635bff" />
+      <text
+        x="8"
+        y="23"
+        fontSize="15"
+        fontWeight="700"
+        fontStyle="italic"
+        fill="#ffffff"
+        fontFamily={FONT}
+        textLength="48"
+        lengthAdjust="spacingAndGlyphs"
+      >
+        stripe
+      </text>
+    </svg>
+  ),
+  Wise: (
+    <svg viewBox="0 0 64 36" className="h-full w-full" aria-hidden="true">
+      <rect width="64" height="36" fill="#9fe870" />
+      <text
+        x="14"
+        y="25"
+        fontSize="19"
+        fontWeight="800"
+        fill="#163300"
+        fontFamily={FONT}
+        textLength="36"
+        lengthAdjust="spacingAndGlyphs"
+      >
+        wise
+      </text>
+    </svg>
+  ),
+  Payoneer: (
+    <svg viewBox="0 0 64 36" className="h-full w-full" aria-hidden="true">
+      <rect width="64" height="36" fill="#ffffff" />
+      <text
+        x="6"
+        y="22"
+        fontSize="11"
+        fontWeight="700"
+        fill="#ff4800"
+        fontFamily={FONT}
+        textLength="52"
+        lengthAdjust="spacingAndGlyphs"
+      >
+        payoneer
+      </text>
+    </svg>
+  ),
+};
 
 const ExternalIcon = () => (
   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -25,6 +94,16 @@ const WalletIcon = () => (
     <circle cx="17" cy="15" r="1.5" fill="currentColor" stroke="none" />
   </svg>
 );
+
+function PayLogo({ method }) {
+  const logo = LOGOS[method.name];
+
+  if (!logo) {
+    return <span className="grid h-9 w-16 place-items-center text-xl font-black italic">{method.mark}</span>;
+  }
+
+  return <span className="block h-9 w-16 shrink-0 overflow-hidden rounded-lg">{logo}</span>;
+}
 
 export default function PayNowButton() {
   const [open, setOpen] = useState(false);
@@ -92,7 +171,7 @@ export default function PayNowButton() {
               open ? "translate-x-0 opacity-100" : "translate-x-4 opacity-0"
             }`}
           >
-            <span className="grid h-9 w-12 place-items-center text-xl font-black italic">{m.mark}</span>
+            <PayLogo method={m} />
             <span className="flex-1 font-semibold">{m.name}</span>
             <span className="text-white/60 transition group-hover:text-[var(--pay)]">
               <ExternalIcon />
