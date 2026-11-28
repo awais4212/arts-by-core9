@@ -34,12 +34,12 @@ export default function Home() {
         large
         trust
         awards
-        eyebrow="CREATIVE AGENCY"
+        eyebrow="AWARD-WINNING AGENCY"
         lines={[
-          "Design. Illustrate.",
-          <>
-            Bring <span className="text-[#E4001B]">Ideas</span> to Life.
-          </>,
+          "Transforming Ideas Into",
+          <span key="impact" className="text-[#E4001B]">
+            Impactful Designs.
+          </span>,
         ]}
         text="A full-service creative agency crafting stunning visuals, powerful stories and unforgettable brands."
       >

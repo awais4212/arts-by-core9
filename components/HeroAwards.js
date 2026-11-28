@@ -1,13 +1,18 @@
 import Image from "next/image";
 
-// Same 8 badge images used by the Awards & Recognition section
-const AWARDS = Array.from({ length: 8 }, (_, i) => ({
-  src: `/images/awards/award-${i + 1}.webp`,
-  alt: `Award or recognition badge ${i + 1}`,
-}));
+// Hero award badges. Files live in /public/images/awards/
+// `zoom` enlarges a badge inside its tile (use it when the image has empty space around it).
+// Raise or lower the number to taste: 1 = normal, 1.5 = 50% bigger.
+const AWARDS = [
+  { src: "/images/awards/clutch.webp", alt: "Clutch award badge", zoom: 1.5 },
+  { src: "/images/awards/inc5000.webp", alt: "Inc. 5000 award badge", zoom: 1.5 },
+  { src: "/images/awards/goodfirms.webp", alt: "GoodFirms award badge", zoom: 1 },
+  { src: "/images/awards/designrush.webp", alt: "DesignRush award badge", zoom: 1 },
+  { src: "/images/awards/award-5.webp", alt: "Top Graphic Design Companies badge", zoom: 1 },
+];
 
 /* ------------------------------------------------------------------ */
-/* Desktop: one slim row of badges, bottom-right of the hero           */
+/* Desktop: one row of badges, bottom-right of the hero                */
 /* ------------------------------------------------------------------ */
 const ROW_CSS = `
 /* Entrance: badges rise in one after another */
@@ -66,30 +71,22 @@ export function HeroAwardsPanel() {
     <aside aria-label="Awards and recognition">
       <style>{ROW_CSS}</style>
 
-      {/* Centered label */}
-      <div className="mb-2.5 flex items-center justify-center gap-3">
-        <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#E4001B]" />
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/70">
-          Award-winning agency
-        </p>
-        <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#E4001B]" />
-      </div>
-
-      {/* One row of badges */}
-      <ul className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#07070a]/55 p-2 shadow-[0_20px_50px_-20px_rgba(228,0,27,0.55)] backdrop-blur-md xl:gap-2.5 xl:p-2.5">
+      {/* Badge row (no background panel, no label) */}
+      <ul className="flex items-center gap-3 xl:gap-4">
         {AWARDS.map((a, i) => (
           <li key={a.src} className="ha-in" style={{ "--i": i }}>
             <div
-              className="ha-tile flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white p-1.5 shadow-[0_4px_14px_rgba(0,0,0,0.4)] xl:h-14 xl:w-14 xl:p-2"
+              className="ha-tile flex h-20 w-20 items-center justify-center rounded-2xl border border-white/10 bg-white p-2 shadow-[0_8px_22px_rgba(0,0,0,0.45)] xl:h-24 xl:w-24 xl:p-2.5"
               style={{ "--i": i }}
             >
               <Image
                 src={a.src}
                 alt={a.alt}
-                width={120}
-                height={120}
-                sizes="56px"
+                width={160}
+                height={160}
+                sizes="96px"
                 className="h-full w-full object-contain"
+                style={{ transform: `scale(${a.zoom || 1})` }}
               />
             </div>
           </li>
@@ -118,33 +115,29 @@ const STRIP_CSS = `
 `;
 
 export function HeroAwardsStrip() {
-  const row = [...AWARDS, ...AWARDS];
+  // Repeat the set so the loop has no gap
+  const row = [...AWARDS, ...AWARDS, ...AWARDS, ...AWARDS];
+  const half = row.length / 2;
+
   return (
     <div role="group" aria-label="Awards and recognition" className="mt-9 lg:hidden">
       <style>{STRIP_CSS}</style>
 
-      <div className="mb-3 flex items-center justify-center gap-3">
-        <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#E4001B]" />
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/70">
-          Award-winning agency
-        </p>
-        <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#E4001B]" />
-      </div>
-
       <div className="hs-mask overflow-hidden py-1">
         <ul className="hs-track flex w-max">
           {row.map((a, i) => {
-            const dup = i >= AWARDS.length;
+            const dup = i >= half;
             return (
               <li key={`${i}-${a.src}`} aria-hidden={dup || undefined} className="shrink-0 pr-3">
-                <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-white/10 bg-white p-2 shadow-[0_6px_18px_rgba(0,0,0,0.4)] sm:h-20 sm:w-20">
+                <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white p-2 shadow-[0_6px_18px_rgba(0,0,0,0.4)] sm:h-24 sm:w-24">
                   <Image
                     src={a.src}
                     alt={dup ? "" : a.alt}
-                    width={120}
-                    height={120}
-                    sizes="80px"
+                    width={160}
+                    height={160}
+                    sizes="96px"
                     className="h-full w-full object-contain"
+                    style={{ transform: `scale(${a.zoom || 1})` }}
                   />
                 </div>
               </li>
