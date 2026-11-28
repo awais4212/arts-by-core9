@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SafeImage from "./SafeImage";
+import { HeroAwardsPanel, HeroAwardsStrip } from "./HeroAwards";
 
 export const RED = "#E4001B";
 
@@ -123,6 +124,14 @@ function TrustStrip() {
   const row = Array.from({ length: 4 }).flatMap(() => TRUST);
   return (
     <div className="absolute inset-x-0 bottom-0 z-10 pb-8">
+      {/* Heading above the press logos */}
+      <div className="mb-4 flex items-center justify-center gap-4 px-6">
+        <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#E4001B] sm:w-20" />
+        <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-white/60">
+          Featured in
+        </p>
+        <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#E4001B] sm:w-20" />
+      </div>
       <div
         className="overflow-hidden"
         style={{ WebkitMaskImage: TRUST_MASK, maskImage: TRUST_MASK }}
@@ -145,7 +154,16 @@ function TrustStrip() {
   );
 }
 
-export function PageHero({ eyebrow, lines, text, children, visual, trust = false, large = false }) {
+export function PageHero({
+  eyebrow,
+  lines,
+  text,
+  children,
+  visual,
+  trust = false,
+  large = false,
+  awards = false,
+}) {
   const content = (
     <>
       <Eyebrow>{eyebrow}</Eyebrow>
@@ -192,8 +210,20 @@ export function PageHero({ eyebrow, lines, text, children, visual, trust = false
             : "py-12"
         }`}
       >
-        <div className="max-w-[640px]">{content}</div>
+        <div className="max-w-[640px]">
+          {content}
+          {/* Phones and tablets: compact scrolling strip under the buttons */}
+          {awards && <HeroAwardsStrip />}
+        </div>
       </Container>
+
+      {/* Desktop: one slim row of award badges, bottom-right above the Pay Now button */}
+      {awards && (
+        <div className="absolute bottom-36 right-6 z-10 hidden lg:block">
+          <HeroAwardsPanel />
+        </div>
+      )}
+
       {trust && <TrustStrip />}
     </section>
   );

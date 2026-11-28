@@ -33,6 +33,7 @@ export default function Home() {
       <PageHero
         large
         trust
+        awards
         eyebrow="CREATIVE AGENCY"
         lines={[
           "Design. Illustrate.",

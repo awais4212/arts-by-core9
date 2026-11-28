@@ -117,7 +117,7 @@ export default function PayNowButton() {
   };
   const closeMenu = () => {
     clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setOpen(false), 150);
+    closeTimer.current = setTimeout(() => setOpen(false), 250);
   };
 
   useEffect(() => {
@@ -137,7 +137,9 @@ export default function PayNowButton() {
   return (
     <div
       ref={ref}
-      className="fixed bottom-6 right-6 z-50 flex flex-col items-end"
+      // pointer-events-none: the empty wrapper area must NOT react to the mouse.
+      // Only the button and the open dropdown (pointer-events-auto) do.
+      className="pointer-events-none fixed bottom-6 right-6 z-50 flex flex-col items-end"
       style={{ "--pay": "#e10613" }} // Core9 red
       onPointerEnter={(e) => e.pointerType === "mouse" && openMenu()}
       onPointerLeave={(e) => e.pointerType === "mouse" && closeMenu()}
@@ -152,7 +154,9 @@ export default function PayNowButton() {
       {/* dropdown */}
       <div
         className={`mb-3 w-64 origin-bottom-right rounded-2xl border border-white/10 bg-black/90 p-2 backdrop-blur-xl transition duration-300 ${
-          open ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-90 opacity-0"
+          open
+            ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+            : "pointer-events-none translate-y-3 scale-90 opacity-0"
         }`}
         style={{ boxShadow: "0 0 30px rgba(225,6,19,0.3)" }}
         role="menu"
@@ -182,7 +186,7 @@ export default function PayNowButton() {
 
       {/* diamond pointer */}
       <span
-        className={`mb-2 mr-10 h-3 w-3 rotate-45 bg-[var(--pay)] transition duration-300 ${
+        className={`pointer-events-none mb-2 mr-10 h-3 w-3 rotate-45 bg-[var(--pay)] transition duration-300 ${
           open ? "scale-100 opacity-100" : "scale-0 opacity-0"
         }`}
       />
@@ -196,10 +200,9 @@ export default function PayNowButton() {
           else setOpen((o) => !o);
           lastPointer.current = "keyboard";
         }}
-        onFocus={() => {}}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-3 rounded-full bg-[var(--pay)] px-7 py-4 text-lg font-bold text-white transition hover:scale-105"
+        className="pointer-events-auto flex items-center gap-3 rounded-full bg-[var(--pay)] px-7 py-4 text-lg font-bold text-white transition hover:scale-105"
         style={{ animation: "pay-glow 2.4s ease-in-out infinite" }}
       >
         <WalletIcon />
