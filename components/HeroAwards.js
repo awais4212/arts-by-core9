@@ -7,8 +7,8 @@ const AWARDS = [
   { src: "/images/awards/clutch.webp", alt: "Clutch award badge", zoom: 1.5 },
   { src: "/images/awards/inc5000.webp", alt: "Inc. 5000 award badge", zoom: 1.5 },
   { src: "/images/awards/goodfirms.webp", alt: "GoodFirms award badge", zoom: 1 },
-  { src: "/images/awards/designrush.webp", alt: "DesignRush award badge", zoom: 1 },
-  { src: "/images/awards/award-5.webp", alt: "Top Graphic Design Companies badge", zoom: 1 },
+  { src: "/images/awards/techreviewer.webp", alt: "DesignRush award badge", zoom: 1 },
+  { src: "/images/awards/designrush.webp", alt: "Top Graphic Design Companies badge", zoom: 1 },
 ];
 
 /* ------------------------------------------------------------------ */

@@ -1,13 +1,26 @@
 import Link from "next/link";
-import { MAP_W, MAP_H, project, BASE_DOTS, US_DOTS, ME_DOTS, EU_DOTS } from "@/lib/world-dots";
+import { MAP_W, MAP_H, project, BASE_DOTS, US_DOTS, EU_DOTS } from "@/lib/world-dots";
 import { LOCATIONS } from "@/lib/locations";
 import { GEO } from "@/lib/location-geo";
+
+// Australia and New Zealand are highlighted by picking their dots out of the base map
+function dotsInBox(x0, x1, y0, y1) {
+  let out = "";
+  for (const m of BASE_DOTS.matchAll(/M([\d.]+) ([\d.]+)h0/g)) {
+    const x = Number(m[1]);
+    const y = Number(m[2]);
+    if (x >= x0 && x <= x1 && y >= y0 && y <= y1) out += m[0];
+  }
+  return out;
+}
+const AU_DOTS = dotsInBox(790, 905, 266, 346);
+const NZ_DOTS = dotsInBox(930, 975, 320, 375);
 
 // Callouts for the footprint variant: label sits at `top` (%), line runs down to the region
 const CALLOUTS = [
   { label: "United States", lon: -98, lat: 39, top: 2 },
   { label: "Europe · UK & Norway", lon: 5, lat: 56, top: 0 },
-  { label: "Middle East", lon: 49, lat: 25, top: 14 },
+  { label: "Australia & New Zealand", lon: 134, lat: -25, top: 56 },
 ];
 
 const at = (lon, lat) => {
@@ -15,9 +28,20 @@ const at = (lon, lat) => {
   return { x: (x / MAP_W) * 100, y: (y / MAP_H) * 100 };
 };
 
+// Where the label's box sits relative to its anchor point
+const SIDE_X = { l: "-100%", r: "0%", c: "-50%" };
+
 function Pin({ loc }) {
   const g = GEO[loc.slug];
   const { x, y } = at(g.lon, g.lat);
+
+  // label: [dx, dy, side] = offset (px) from the pin head to the label anchor.
+  // side: "l" label sits left of the anchor, "r" right of it, "c" centred on it.
+  const [dx, dy, side] = g.label || [0, -34, "c"];
+  const len = Math.hypot(dx, dy);
+  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const labelAbove = side === "c" && dy < 0; // then the hover card opens below the pin
+
   return (
     <Link
       href={`/locations/${loc.slug}`}
@@ -29,16 +53,41 @@ function Pin({ loc }) {
         transform: `translate(calc(-50% + ${g.nx || 0}px), calc(-100% + ${g.ny || 0}px))`,
       }}
     >
-      <span className="map-ping absolute left-1/2 top-full h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E4001B]/60" />
+      <span className="map-ping absolute left-1/2 top-full h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E4001B]/60 lg:h-4 lg:w-4" />
       <svg
         viewBox="0 0 20 28"
         aria-hidden="true"
-        className="relative h-[23px] w-4 origin-bottom drop-shadow-[0_2px_6px_rgba(228,0,27,0.6)] transition-transform duration-200 group-hover:scale-125 group-focus-visible:scale-125 lg:h-[31px] lg:w-[22px]"
+        className="relative h-[26px] w-[19px] origin-bottom drop-shadow-[0_2px_6px_rgba(228,0,27,0.6)] transition-transform duration-200 group-hover:scale-125 group-focus-visible:scale-125 lg:h-[34px] lg:w-6"
       >
         <path d="M10 0C4.5 0 0 4.4 0 9.9 0 17 10 28 10 28s10-11 10-18.1C20 4.4 15.5 0 10 0z" fill="#E4001B" />
         <circle cx="10" cy="10" r="3.6" fill="#fff" />
       </svg>
-      <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-[#101012] px-3 py-2 text-left opacity-0 shadow-[0_10px_30px_rgba(0,0,0,0.6)] transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+
+      {/* Permanent name label (large screens) with a thin line back to the pin */}
+      <span className="absolute left-1/2 top-[36%] block h-0 w-0">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0 -z-10 hidden h-px origin-left bg-gradient-to-r from-[#E4001B] to-white/40 lg:block"
+          style={{ width: len, transform: `rotate(${angle}deg)` }}
+        />
+        <span
+          className={`absolute left-0 top-0 hidden whitespace-nowrap rounded-md border px-2 py-1 text-[11px] font-semibold leading-none shadow-[0_4px_14px_rgba(0,0,0,0.5)] transition-colors duration-200 lg:block xl:text-xs ${
+            loc.hq
+              ? "border-[#E4001B] bg-[#E4001B] text-white"
+              : "border-white/15 bg-[#0b0b0d]/90 text-white group-hover:border-[#E4001B]"
+          }`}
+          style={{ transform: `translate(${SIDE_X[side]}, -50%) translate(${dx}px, ${dy}px)` }}
+        >
+          {loc.name}
+        </span>
+      </span>
+
+      {/* Hover card */}
+      <span
+        className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-[#101012] px-3 py-2 text-left opacity-0 shadow-[0_10px_30px_rgba(0,0,0,0.6)] transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${
+          labelAbove ? "top-full mt-2" : "bottom-full mb-2"
+        }`}
+      >
         <span className="block text-xs font-semibold text-white">{loc.name}</span>
         <span className="block text-[10px] text-white/55">{loc.area}</span>
         <span className="mt-1 block text-[10px] font-semibold text-[#E4001B]">View location →</span>
@@ -59,13 +108,14 @@ export default function WorldMap({ variant = "footprint", children }) {
         aria-label="World map showing Arts by Core9 locations"
         fill="none"
         strokeLinecap="round"
-        strokeWidth="4.8"
+        strokeWidth={home ? 5.4 : 4.8}
       >
-        <path d={BASE_DOTS} stroke="rgba(255,255,255,0.16)" />
-        <g stroke="#E4001B" opacity={home ? 0.55 : 1}>
+        <path d={BASE_DOTS} stroke={home ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.16)"} />
+        <g stroke="#E4001B" opacity={home ? 0.7 : 1}>
           <path d={US_DOTS} />
-          <path d={ME_DOTS} />
           <path d={EU_DOTS} />
+          <path d={AU_DOTS} />
+          <path d={NZ_DOTS} />
         </g>
       </svg>
 

@@ -48,6 +48,19 @@ function UsFlag() {
   );
 }
 
+// Original full-color Gmail logo (inline SVG)
+function GmailLogo() {
+  return (
+    <svg aria-label="Gmail" role="img" viewBox="0 0 48 48" className="h-5 w-5 shrink-0">
+      <path fill="#4caf50" d="M45,16.2l-5,2.75l-5,4.75L35,40h7c1.657,0,3-1.343,3-3V16.2z" />
+      <path fill="#1e88e5" d="M3,16.2l3.614,1.71L13,23.7V40H6c-1.657,0-3-1.343-3-3V16.2z" />
+      <polygon fill="#e53935" points="35,11.2 24,19.45 13,11.2 12,17 13,23.7 24,31.95 35,23.7 36,17" />
+      <path fill="#c62828" d="M3,12.298V16.2l10,7.5V11.2L9.876,8.859C9.132,8.301,8.228,8,7.298,8h0C4.924,8,3,9.924,3,12.298z" />
+      <path fill="#fbc02d" d="M45,12.298V16.2l-10,7.5V11.2l3.124-2.341C38.868,8.301,39.772,8,40.702,8h0C43.076,8,45,9.924,45,12.298z" />
+    </svg>
+  );
+}
+
 // Scrolling ticker of locations. Every name is a real link (the 2nd copy is only for the loop).
 function LocationTicker() {
   return (
@@ -132,6 +145,8 @@ export default function Footer() {
           {/* Contact us */}
           <Reveal delay={(COLS.length + 1) * 90}>
             <h4 className="mb-4 text-lg font-semibold">Contact us</h4>
+
+            {/* Flag + phone + address */}
             <div className="flex items-start gap-3">
               <UsFlag />
               <div>
@@ -154,17 +169,24 @@ export default function Footer() {
                     ))}
                   </a>
                 </address>
-                <a
-                  href={`mailto:${EMAIL}`}
-                  className="group mt-3 inline-flex items-center gap-1.5 text-[13px] text-[#E4001B]"
-                >
-                  <span className="underline decoration-[#E4001B]/40 underline-offset-4 transition group-hover:decoration-[#E4001B]">
-                    {EMAIL}
-                  </span>
-                  <span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
-                </a>
               </div>
             </div>
+
+            {/* Gmail logo sits directly under the flag, email in front of it */}
+            <a
+              href={`mailto:${EMAIL}`}
+              className="group mt-3 flex items-center gap-3 text-[13px] text-[#E4001B]"
+            >
+              <span className="flex w-7 shrink-0 justify-center">
+                <GmailLogo />
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="underline decoration-[#E4001B]/40 underline-offset-4 transition group-hover:decoration-[#E4001B]">
+                  {EMAIL}
+                </span>
+                <span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
+              </span>
+            </a>
           </Reveal>
         </div>
 
@@ -182,9 +204,9 @@ export default function Footer() {
         <div className="mt-10 flex flex-col items-center justify-between gap-5 border-t border-white/10 pt-6 text-xs text-white/50 md:flex-row">
           <span>© 2026 Arts by Core9. All rights reserved.</span>
           <div className="flex items-center gap-4">
-            <Link href="#" className="transition hover:text-white">Privacy Policy</Link>
+            <Link href="/privacy-policy" className="transition hover:text-white">Privacy Policy</Link>
             <span className="h-3 w-px bg-white/20" />
-            <Link href="#" className="transition hover:text-white">Terms of Service</Link>
+            <Link href="/terms-of-service" className="transition hover:text-white">Terms of Service</Link>
           </div>
           <BackToTop />
         </div>

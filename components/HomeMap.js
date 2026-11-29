@@ -1,13 +1,12 @@
-import Link from "next/link";
 import { Section, Eyebrow, Heading, Button } from "@/components/ui";
 import WorldMap from "@/components/WorldMap";
 import { STATS } from "@/lib/data";
-import { LOCATIONS } from "@/lib/locations";
 
+// Stat card positions (kept in empty ocean areas so they never cover a pin or label)
 const CARD_POS = [
-  "left-[16%] top-[0%]",
-  "right-[4%] top-[60%]",
-  "left-[1%] bottom-[2%]",
+  "left-[1%] top-[0%]",
+  "left-[58%] bottom-[3%]",
+  "left-[1%] bottom-[3%]",
 ];
 
 const ICONS = [
@@ -26,8 +25,8 @@ export default function HomeMap() {
         <Heading>Based in San José. Working worldwide.</Heading>
         <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-white/60">
           Arts by Core9 is headquartered in San José, California, with clients across the United
-          States, the Middle East and Europe. We work in every time zone, so your project keeps
-          moving wherever you are. Hover a pin to explore a location.
+          States, Europe, Australia and New Zealand. We work in every time zone, so your project
+          keeps moving wherever you are. Hover a pin to explore a location.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Button href="/locations">View our Locations →</Button>
@@ -37,21 +36,21 @@ export default function HomeMap() {
         </div>
       </div>
 
-      <div className="relative mt-14 lg:-mx-10 xl:-mx-16">
+      <div className="relative mt-14 lg:-mx-10 xl:-mx-16 2xl:-mx-28">
         <WorldMap variant="home">
           {stats.map((s, i) => (
             <div
               key={s.label}
-              className={`absolute ${CARD_POS[i]} hidden items-center gap-3 rounded-xl border border-white/10 bg-[#101012]/95 px-4 py-3 shadow-[0_8px_28px_rgba(0,0,0,0.5)] backdrop-blur sm:flex`}
+              className={`absolute ${CARD_POS[i]} hidden items-center gap-3 rounded-xl border border-white/10 bg-[#101012]/95 px-3 py-2.5 shadow-[0_8px_28px_rgba(0,0,0,0.5)] backdrop-blur sm:flex lg:gap-4 lg:px-5 lg:py-4`}
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E4001B]">
-                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E4001B] lg:h-12 lg:w-12">
+                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-white lg:h-6 lg:w-6" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   {ICONS[i]}
                 </svg>
               </span>
               <span>
-                <span className="block text-lg font-semibold leading-none">{s.value}</span>
-                <span className="mt-1 block text-xs text-white/55">
+                <span className="block text-base font-semibold leading-none lg:text-2xl">{s.value}</span>
+                <span className="mt-1 block text-[11px] text-white/55 lg:mt-1.5 lg:text-sm">
                   {s.label.replace(/^./, (c) => c.toUpperCase())}
                 </span>
               </span>
@@ -59,23 +58,6 @@ export default function HomeMap() {
           ))}
         </WorldMap>
       </div>
-
-      <ul className="mt-10 flex flex-wrap justify-center gap-3">
-        {LOCATIONS.map((l) => (
-          <li key={l.slug}>
-            <Link
-              href={`/locations/${l.slug}`}
-              className={`inline-block rounded-full px-4 py-2 text-xs transition ${
-                l.hq
-                  ? "bg-[#E4001B] font-semibold text-white hover:bg-[#c40017]"
-                  : "border border-white/15 text-white/75 hover:border-[#E4001B] hover:text-white"
-              }`}
-            >
-              {l.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
     </Section>
   );
 }

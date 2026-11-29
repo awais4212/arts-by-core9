@@ -5,16 +5,14 @@ import { LOGOS } from "../lib/partner-icons";
 // Edit this list to add, remove or rename partners.
 // `icon` = key in lib/partner-icons.js, or omit it to show the text wordmark.
 const PARTNERS = [
-  { name: "Google", sub: "Business Profile", role: "Services Partner", icon: "google", tone: "blue" },
-  { name: "shopify", role: "Design Agency", icon: "shopify", tone: "green" },
-  { name: "Adobe", role: "Creative Partner", icon: "adobe", tone: "red" },
+  { name: "shopify", role: "Design Partner", icon: "shopify", tone: "green" },
+  { name: "Adobe", role: "Design Partner", icon: "adobe", tone: "red" },
   { name: "Canva", role: "Design Partner", icon: "canva", tone: "teal" },
   { name: "Figma", role: "Design Partner", icon: "figma", tone: "orange" },
-  { name: "Meta", role: "Marketing Partner", icon: "meta", tone: "blue" },
-  { name: "WordPress", role: "Development Partner", icon: "wordpress", tone: "sky" },
+  { name: "WordPress", role: "Design Partner", icon: "wordpress", tone: "sky" },
   { name: "Webflow", role: "Design Partner", icon: "webflow", tone: "indigo" },
   { name: "Wix", role: "Design Partner", icon: "wix", tone: "violet" },
-  { name: "Behance", role: "Creative Network", icon: "behance", tone: "blue" },
+  { name: "Behance", role: "Design Partner", icon: "behance", tone: "blue" },
 ];
 
 // Literal class strings so Tailwind keeps them
@@ -43,7 +41,7 @@ const CSS = `
 function Logo({ p }) {
   const svg = LOGOS[p.icon];
   if (!svg) return <span className="text-lg font-semibold">{p.name}</span>;
-  // Fixed box + "meet" scaling keeps wide logos (Adobe, Meta, Webflow) and square ones the same visual size
+  // Fixed box + "meet" scaling keeps wide logos (Adobe, Webflow) and square ones the same visual size
   return (
     <div
       role="img"
@@ -74,10 +72,10 @@ export default function PartnersPlatforms() {
           </div>
         </Reveal>
 
-        <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+        <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
           {PARTNERS.map((p, i) => (
             <li key={p.name}>
-              <Reveal delay={(i % 5) * 70}>
+              <Reveal delay={(i % 4) * 70}>
                 <div className="pp-card flex h-full flex-col items-center rounded-2xl border border-white/10 bg-[#0d0d10]/80 px-4 py-6 text-center backdrop-blur">
                   <div className="flex h-16 items-center justify-center">
                     <Logo p={p} />

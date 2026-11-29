@@ -1,5 +1,5 @@
 import { PageHero, Section, Eyebrow, Heading, Button, ImageCard } from "@/components/ui";
-import { CLIENTS, STATS } from "@/lib/data";
+import { STATS } from "@/lib/data";
 import Testimonials from "@/components/Testimonials";
 import PartnersPlatforms from "@/components/PartnersPlatforms";
 import ServicesSection from "../components/SevicesSection";
@@ -59,21 +59,6 @@ export default function Home() {
               href={w.href}
             />
           ))}
-        </div>
-      </Section>
-
-      {/* Clients */}
-      <Section>
-        <div className="grid items-center gap-8 md:grid-cols-[1fr_1.3fr]">
-          <div>
-            <Eyebrow>OUR CLIENTS</Eyebrow>
-            <Heading>Trusted by leading brands</Heading>
-          </div>
-          <ul className="flex flex-wrap gap-x-8 gap-y-3 text-lg">
-            {CLIENTS.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
         </div>
       </Section>
 

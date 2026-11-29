@@ -3,6 +3,7 @@ import Image from "next/image";
 import { PageHero, Section, Eyebrow, Heading, Button, Stat } from "@/components/ui";
 import SocialIcons from "@/components/SocialIcons";
 import TechStack from "@/components/TechStack";
+import ProcessSteps from "@/components/ProcessSteps";
 import { CATEGORIES, PORTFOLIO } from "@/lib/portfolio";
 import { PHILOSOPHY, STATS } from "@/lib/data";
 import { LOCATIONS } from "@/lib/locations";
@@ -15,13 +16,6 @@ export const metadata = {
 };
 
 const pick = (cat, i) => PORTFOLIO.filter((p) => p.category === cat)[i];
-
-const PROCESS = [
-  { n: "01", title: "Listen", text: "We start with your idea, your audience and what you want people to feel." },
-  { n: "02", title: "Concept", text: "Sketches and directions that explore different looks before we commit." },
-  { n: "03", title: "Create", text: "We build the final artwork with close attention to colour, character and detail." },
-  { n: "04", title: "Deliver", text: "You get organised files for web, print and every platform you need." },
-];
 
 function CollageCell({ item, ratio }) {
   return (
@@ -150,19 +144,11 @@ export default function About() {
         </div>
       </Section>
 
-      {/* Process */}
+      {/* Process (interactive progress timeline) */}
       <Section>
         <Eyebrow>HOW WE WORK</Eyebrow>
         <Heading>From first idea to final files.</Heading>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {PROCESS.map((s) => (
-            <div key={s.n} className="border-t border-white/15 pt-5">
-              <span className="text-xs font-medium text-[#E4001B]">{s.n}</span>
-              <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/55">{s.text}</p>
-            </div>
-          ))}
-        </div>
+        <ProcessSteps />
       </Section>
 
       {/* Tools & tech stack */}

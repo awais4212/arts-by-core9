@@ -5,16 +5,17 @@ import { Container, Eyebrow } from "./ui";
 
 const S = "/images/services";
 
-// Edit titles, text or links here.
+// Each card opens the matching tab on the Services page (/services?tab=<id>#explore).
+// Tab ids: artworks, animations, comics, websites, uiux, twitch, video, social
 const SERVICES = [
-  { title: "Branding & Identity", text: "Build a strong and memorable brand presence.", image: `${S}/branding-identity.webp`, href: "/our-work/artworks#logos" },
-  { title: "UI/UX Design", text: "Design intuitive and user-centric digital experiences.", image: `${S}/ui-ux-design.webp`, href: "/our-work/websites" },
-  { title: "Product Design", text: "Bring your ideas to life with functional and aesthetic design.", image: `${S}/product-design.webp`, href: "/our-work/websites" },
-  { title: "Illustration", text: "Create custom illustrations that tell your story.", image: `${S}/illustration.webp`, href: "/our-work/artworks#illustrations" },
-  { title: "Comic & Graphic Novels", text: "Visual storytelling that engages and inspires.", image: `${S}/comic-graphic-novels.webp`, href: "/our-work/comics" },
-  { title: "Book Cover Design", text: "Eye-catching covers that make your book stand out.", image: `${S}/book-cover-design.webp`, href: "/our-work/artworks#book-covers" },
-  { title: "Digital Graphics", text: "High-quality graphics for web, social media, and campaigns.", image: `${S}/digital-graphics.webp`, href: "/our-work/twitch#banners" },
-  { title: "Motion Design", text: "Engaging motion graphics and animations that bring ideas to life.", image: `${S}/motion-design.webp`, href: "/our-work/animations" },
+  { title: "Branding & Identity", text: "Build a strong and memorable brand presence.", image: `${S}/branding-identity.webp`, href: "/services?tab=artworks#explore" },
+  { title: "UI/UX Design", text: "Design intuitive and user-centric digital experiences.", image: `${S}/ui-ux-design.webp`, href: "/services?tab=uiux#explore" },
+  { title: "Product Design", text: "Bring your ideas to life with functional and aesthetic design.", image: `${S}/product-design.webp`, href: "/services?tab=websites#explore" },
+  { title: "Illustration", text: "Create custom illustrations that tell your story.", image: `${S}/illustration.webp`, href: "/services?tab=artworks#explore" },
+  { title: "Comic & Graphic Novels", text: "Visual storytelling that engages and inspires.", image: `${S}/comic-graphic-novels.webp`, href: "/services?tab=comics#explore" },
+  { title: "Book Cover Design", text: "Eye-catching covers that make your book stand out.", image: `${S}/book-cover-design.webp`, href: "/services?tab=artworks#explore" },
+  { title: "Digital Graphics", text: "High-quality graphics for web, social media, and campaigns.", image: `${S}/digital-graphics.webp`, href: "/services?tab=social#explore" },
+  { title: "Motion Design", text: "Engaging motion graphics and animations that bring ideas to life.", image: `${S}/motion-design.webp`, href: "/services?tab=animations#explore" },
 ];
 
 const CSS = `
