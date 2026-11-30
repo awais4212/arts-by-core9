@@ -7,10 +7,13 @@ import { getLocation } from "@/lib/locations";
 export const metadata = {
   title: "Design Studio Locations | Arts by Core9",
   description:
-    "Arts by Core9 creates custom logos, banners, Twitch panels and book covers for clients in San José, San Francisco, Los Angeles, New York City, Houston, Dallas, Austin, Chicago, Miami, Florida, Delaware, Saudi Arabia, Dubai, Qatar, Bahrain, Norway and the United Kingdom.",
+    "Arts by Core9 creates custom logos, banners, Twitch panels and book covers for clients in San José, San Francisco, Los Angeles, New York City, Houston, Dallas, Austin, Chicago, Miami, Florida, Delaware, Norway, the United Kingdom, Australia (Sydney, Melbourne, Brisbane, Perth and more) and New Zealand (Auckland, Hamilton, Lower Hutt, Dunedin).",
   alternates: { canonical: "/locations" },
 };
 
+// "slugs" groups use one card per location.
+// "country" groups use one card per city listed in that country's `cities`,
+// each with its own photo (cityImages) and a link to the country page.
 const GROUPS = [
   {
     title: "United States",
@@ -30,14 +33,36 @@ const GROUPS = [
   },
   { title: "Middle East", slugs: ["dubai", "saudi-arabia", "qatar", "bahrain"] },
   { title: "Europe", slugs: ["uk", "norway"] },
+  { title: "Australia", country: "australia" },
+  { title: "New Zealand", country: "new-zealand" },
 ];
 
-function CityCard({ loc }) {
-  const photo = loc.image ? `url("${loc.image}"), ` : "";
+// One location -> one card
+const fromLocation = (loc) => ({
+  key: loc.slug,
+  name: loc.name,
+  href: `/locations/${loc.slug}`,
+  image: loc.image,
+});
+
+// One country -> one card per city
+function fromCountry(slug) {
+  const country = getLocation(slug);
+  if (!country) return [];
+  return (country.cities || []).map((city) => ({
+    key: `${slug}-${city}`,
+    name: city,
+    href: `/locations/${slug}`,
+    image: country.cityImages?.[city] || country.image,
+  }));
+}
+
+function CityCard({ item }) {
+  const photo = item.image ? `url("${item.image}"), ` : "";
   return (
     <li className="relative h-[104px]">
       <Link
-        href={`/locations/${loc.slug}`}
+        href={item.href}
         className="group absolute inset-x-0 bottom-0 flex flex-col overflow-hidden rounded-xl border border-white/15 bg-[#0b0b0b] transition duration-300 hover:z-20 hover:border-[#E4001B] hover:shadow-[0_14px_36px_rgba(228,0,27,0.28)]"
       >
         <span className="relative flex h-12 items-center justify-center bg-[#E4001B] transition-all duration-500 group-hover:h-32">
@@ -49,11 +74,11 @@ function CityCard({ loc }) {
             }}
           />
           <span className="relative z-10 px-2 text-center text-xl font-bold text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.55)]">
-            {loc.name}
+            {item.name}
           </span>
         </span>
         <span className="flex min-h-[56px] items-center justify-center px-3 text-center text-xs leading-snug text-white/75">
-          Art &amp; Design Studio in {loc.name}
+          Art &amp; Design Studio in {item.name}
         </span>
       </Link>
     </li>
@@ -63,7 +88,9 @@ function CityCard({ loc }) {
 export default function Locations() {
   const groups = GROUPS.map((g) => ({
     title: g.title,
-    items: g.slugs.map(getLocation).filter(Boolean),
+    items: g.country
+      ? fromCountry(g.country)
+      : g.slugs.map(getLocation).filter(Boolean).map(fromLocation),
   })).filter((g) => g.items.length);
 
   return (
@@ -105,8 +132,8 @@ export default function Locations() {
             Our <span className="text-[#E4001B]">Global</span> Footprint
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm text-white/60">
-            Arts by Core9 works with creators, authors and brands across the United States, the
-            Middle East and Europe.
+            Arts by Core9 works with creators, authors and brands across the United States,
+            Europe, Australia and New Zealand.
           </p>
         </div>
         <div className="mx-auto mt-14 max-w-5xl">
@@ -125,8 +152,8 @@ export default function Locations() {
                 <span className="h-px flex-1 bg-white/15" />
               </div>
               <ul className="mt-24 grid gap-x-6 gap-y-24 sm:grid-cols-2 lg:grid-cols-4">
-                {g.items.map((l) => (
-                  <CityCard key={l.slug} loc={l} />
+                {g.items.map((item) => (
+                  <CityCard key={item.key} item={item} />
                 ))}
               </ul>
             </div>
