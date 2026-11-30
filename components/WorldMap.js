@@ -31,8 +31,24 @@ const at = (lon, lat) => {
 // Where the label's box sits relative to its anchor point
 const SIDE_X = { l: "-100%", r: "0%", c: "-50%" };
 
-function Pin({ loc }) {
-  const g = GEO[loc.slug];
+// One pin per location that has coordinates, plus one pin per city listed in `cities`
+// (city coordinates live in GEO under "<country-slug>:<city-slug>"; they link to the country page)
+const PINS = LOCATIONS.flatMap((l) => {
+  const out = [];
+  if (GEO[l.slug]) {
+    out.push({ key: l.slug, href: `/locations/${l.slug}`, name: l.name, area: l.area, hq: l.hq, g: GEO[l.slug] });
+  }
+  for (const city of l.cities || []) {
+    const key = `${l.slug}:${city.toLowerCase().replace(/\s+/g, "-")}`;
+    if (GEO[key]) {
+      out.push({ key, href: `/locations/${l.slug}`, name: city, area: l.name, g: GEO[key] });
+    }
+  }
+  return out;
+});
+
+function Pin({ pin }) {
+  const g = pin.g;
   const { x, y } = at(g.lon, g.lat);
 
   // label: [dx, dy, side] = offset (px) from the pin head to the label anchor.
@@ -44,8 +60,8 @@ function Pin({ loc }) {
 
   return (
     <Link
-      href={`/locations/${loc.slug}`}
-      aria-label={`${loc.name} location`}
+      href={pin.href}
+      aria-label={`${pin.name} location`}
       className="group absolute z-10 outline-none hover:z-30 focus-visible:z-30"
       style={{
         left: `${x}%`,
@@ -72,13 +88,13 @@ function Pin({ loc }) {
         />
         <span
           className={`absolute left-0 top-0 hidden whitespace-nowrap rounded-md border px-2 py-1 text-[11px] font-semibold leading-none shadow-[0_4px_14px_rgba(0,0,0,0.5)] transition-colors duration-200 lg:block xl:text-xs ${
-            loc.hq
+            pin.hq
               ? "border-[#E4001B] bg-[#E4001B] text-white"
               : "border-white/15 bg-[#0b0b0d]/90 text-white group-hover:border-[#E4001B]"
           }`}
           style={{ transform: `translate(${SIDE_X[side]}, -50%) translate(${dx}px, ${dy}px)` }}
         >
-          {loc.name}
+          {pin.name}
         </span>
       </span>
 
@@ -88,8 +104,8 @@ function Pin({ loc }) {
           labelAbove ? "top-full mt-2" : "bottom-full mb-2"
         }`}
       >
-        <span className="block text-xs font-semibold text-white">{loc.name}</span>
-        <span className="block text-[10px] text-white/55">{loc.area}</span>
+        <span className="block text-xs font-semibold text-white">{pin.name}</span>
+        <span className="block text-[10px] text-white/55">{pin.area}</span>
         <span className="mt-1 block text-[10px] font-semibold text-[#E4001B]">View location →</span>
       </span>
     </Link>
@@ -119,8 +135,7 @@ export default function WorldMap({ variant = "footprint", children }) {
         </g>
       </svg>
 
-      {home &&
-        LOCATIONS.filter((l) => GEO[l.slug]).map((l) => <Pin key={l.slug} loc={l} />)}
+      {home && PINS.map((p) => <Pin key={p.key} pin={p} />)}
 
       {!home &&
         CALLOUTS.map((c) => {

@@ -21,6 +21,9 @@ const ADDRESS_LINES = [
 // Opens your exact Google Maps location (new tab; opens the Maps app on phones)
 const MAP_HREF = "https://maps.app.goo.gl/Ps26bv68aEriEdPn9";
 
+// Opens Gmail compose in a new tab with our address pre-filled in "To"
+const GMAIL_COMPOSE_HREF = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}`;
+
 // Footer columns without "Products"
 const COLS = FOOTER_COLS.filter(
   (col) => col.title.trim().toLowerCase() !== "products"
@@ -172,16 +175,19 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* Gmail logo sits directly under the flag, email in front of it */}
+            {/* Gmail logo sits directly under the flag, email in white; opens Gmail compose */}
             <a
-              href={`mailto:${EMAIL}`}
-              className="group mt-3 flex items-center gap-3 text-[13px] text-[#E4001B]"
+              href={GMAIL_COMPOSE_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Email us at ${EMAIL}`}
+              className="group mt-3 flex items-center gap-3 text-[13px] text-white"
             >
               <span className="flex w-7 shrink-0 justify-center">
                 <GmailLogo />
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="underline decoration-[#E4001B]/40 underline-offset-4 transition group-hover:decoration-[#E4001B]">
+                <span className="underline decoration-white/40 underline-offset-4 transition group-hover:decoration-white">
                   {EMAIL}
                 </span>
                 <span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>

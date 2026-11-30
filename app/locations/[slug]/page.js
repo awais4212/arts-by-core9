@@ -112,16 +112,33 @@ async function LocationContent({ params }) {
             <p className="mt-5 text-sm leading-relaxed text-white/65">{loc.angle}</p>
           </div>
 
-          <div className="rounded-2xl border border-white/15 bg-[#0b0b0b] p-6">
-            <h3 className="text-lg font-semibold">Who we work with</h3>
-            <ul className="mt-4 space-y-3">
-              {loc.audiences.map((a) => (
-                <li key={a} className="flex items-start gap-3 text-sm text-white/75">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E4001B] shadow-[0_0_8px_#E4001B]" />
-                  {a}
-                </li>
-              ))}
-            </ul>
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-white/15 bg-[#0b0b0b] p-6">
+              <h3 className="text-lg font-semibold">Who we work with</h3>
+              <ul className="mt-4 space-y-3">
+                {loc.audiences.map((a) => (
+                  <li key={a} className="flex items-start gap-3 text-sm text-white/75">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E4001B] shadow-[0_0_8px_#E4001B]" />
+                    {a}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Main cities (Australia, New Zealand) */}
+            {loc.cities && (
+              <div className="rounded-2xl border border-white/15 bg-[#0b0b0b] p-6">
+                <h3 className="text-lg font-semibold">Cities we serve</h3>
+                <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
+                  {loc.cities.map((city) => (
+                    <li key={city} className="flex items-center gap-3 text-sm text-white/75">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E4001B] shadow-[0_0_8px_#E4001B]" />
+                      {city}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       </Section>
