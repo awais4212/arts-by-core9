@@ -7,12 +7,50 @@ import { LOCATIONS } from "@/lib/locations";
 import { GEO } from "@/lib/location-geo";
 
 const RAD = Math.PI / 180;
-const PINS = LOCATIONS.filter((l) => GEO[l.slug]).map((l) => ({
-  slug: l.slug,
-  name: l.name,
-  lon: GEO[l.slug].lon,
-  lat: GEO[l.slug].lat,
-}));
+
+// Same pin list as the flat map (components/WorldMap.js):
+//  - one pin per location that has its own coordinates (US cities, Norway, ...)
+//  - one pin per city listed in a location's `cities` (Australia, New Zealand)
+//  - any extra "<country-slug>:<name-slug>" GEO key that has a `name` (England, Scotland, ...)
+// `href` is where a click goes; `city` pins are drawn a little smaller.
+const PINS = LOCATIONS.flatMap((l) => {
+  const out = [];
+  if (GEO[l.slug]) {
+    out.push({ key: l.slug, href: `/locations/${l.slug}`, name: l.name, lon: GEO[l.slug].lon, lat: GEO[l.slug].lat });
+  }
+  for (const city of l.cities || []) {
+    const key = `${l.slug}:${city.toLowerCase().replace(/\s+/g, "-")}`;
+    if (GEO[key]) {
+      out.push({ key, href: `/locations/${l.slug}`, name: city, lon: GEO[key].lon, lat: GEO[key].lat, city: true });
+    }
+  }
+  return out;
+});
+{
+  const used = new Set(PINS.map((p) => p.key));
+  for (const [key, g] of Object.entries(GEO)) {
+    if (!key.includes(":") || used.has(key) || !g.name) continue;
+    const loc = LOCATIONS.find((l) => l.slug === key.split(":")[0]);
+    if (loc) PINS.push({ key, href: `/locations/${loc.slug}`, name: g.name, lon: g.lon, lat: g.lat, city: true });
+  }
+}
+
+// Highlight Australia and New Zealand in red, like the flat map does
+// (their dots are picked out of the base globe dots by lon/lat box).
+function dotsInBox(lon0, lon1, lat0, lat1) {
+  const out = [];
+  for (let i = 0; i < GLOBE_BASE.length; i += 2) {
+    const lon = GLOBE_BASE[i];
+    const lat = GLOBE_BASE[i + 1];
+    if (lon >= lon0 && lon <= lon1 && lat >= lat0 && lat <= lat1) out.push(lon, lat);
+  }
+  return out;
+}
+const HOT = [
+  ...GLOBE_HOT,
+  ...dotsInBox(112, 154, -44, -11.5), // Australia
+  ...dotsInBox(166, 179, -47, -34), // New Zealand
+];
 
 export default function Globe({ className = "" }) {
   const wrapRef = useRef(null);
@@ -94,36 +132,37 @@ export default function Globe({ className = "" }) {
       // land dots
       const dot = Math.max(1.1 * d, R / 190);
       drawDots(GLOBE_BASE, "255,255,255", cx, cy, R, dot);
-      drawDots(GLOBE_HOT, "228,0,27", cx, cy, R, dot * 1.15);
+      drawDots(HOT, "228,0,27", cx, cy, R, dot * 1.15);
 
-      // pins
+      // pins (city pins are a bit smaller so crowded areas stay readable)
       Object.keys(pinPos).forEach((k) => delete pinPos[k]);
       PINS.forEach((pin, i) => {
         const p = project(pin.lon, pin.lat, cx, cy, R);
         if (p.z <= 0.08) return;
-        pinPos[pin.slug] = { x: p.x / d, y: p.y / d };
-        const active = s.hover === pin.slug;
+        pinPos[pin.key] = { x: p.x / d, y: p.y / d };
+        const active = s.hover === pin.key;
+        const k = pin.city ? 0.75 : 1;
 
         const pulse = ((time / 1400) + i * 0.13) % 1;
         ctx.strokeStyle = `rgba(228,0,27,${(1 - pulse) * 0.7})`;
         ctx.lineWidth = 1.5 * d;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, (5 + 14 * pulse) * d, 0, 6.2832);
+        ctx.arc(p.x, p.y, (5 + 14 * pulse) * k * d, 0, 6.2832);
         ctx.stroke();
 
         ctx.fillStyle = "#E4001B";
         ctx.beginPath();
-        ctx.arc(p.x, p.y, (active ? 7 : 4.5) * d, 0, 6.2832);
+        ctx.arc(p.x, p.y, (active ? 7 : 4.5 * k) * d, 0, 6.2832);
         ctx.fill();
         ctx.fillStyle = "#fff";
         ctx.beginPath();
-        ctx.arc(p.x, p.y, (active ? 2.8 : 1.7) * d, 0, 6.2832);
+        ctx.arc(p.x, p.y, (active ? 2.8 : 1.7 * k) * d, 0, 6.2832);
         ctx.fill();
       });
 
       // hover label
       if (s.hover && pinPos[s.hover]) {
-        const pin = PINS.find((p) => p.slug === s.hover);
+        const pin = PINS.find((p) => p.key === s.hover);
         const pos = pinPos[s.hover];
         ctx.font = `600 ${12 * d}px system-ui, sans-serif`;
         const w = ctx.measureText(pin.name).width + 20 * d;
@@ -155,11 +194,11 @@ export default function Globe({ className = "" }) {
     const hit = (x, y) => {
       let found = null;
       let best = 15;
-      for (const [slug, p] of Object.entries(pinPos)) {
+      for (const [key, p] of Object.entries(pinPos)) {
         const dist = Math.hypot(p.x - x, p.y - y);
         if (dist < best) {
           best = dist;
-          found = slug;
+          found = key;
         }
       }
       return found;
@@ -199,9 +238,10 @@ export default function Globe({ className = "" }) {
       const wasClick = s.moved < 6;
       s.drag = false;
       const { x, y } = local(e);
-      const slug = hit(x, y);
-      if (wasClick && slug) router.push(`/locations/${slug}`);
-      canvas.style.cursor = slug ? "pointer" : "grab";
+      const key = hit(x, y);
+      const pin = key && PINS.find((p) => p.key === key);
+      if (wasClick && pin) router.push(pin.href);
+      canvas.style.cursor = key ? "pointer" : "grab";
     };
     const onLeave = () => {
       if (!s.drag) s.hover = null;
