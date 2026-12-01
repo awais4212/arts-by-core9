@@ -129,7 +129,11 @@ export function HeroAwardsStrip() {
   const half = row.length / 2;
 
   return (
-    <div role="group" aria-label="Awards and recognition" className="mt-9 lg:hidden">
+    <div
+      role="group"
+      aria-label="Awards and recognition"
+      className="mt-9 w-full min-w-0 max-w-full lg:hidden"
+    >
       <style>{STRIP_CSS}</style>
 
       {/* Heading */}
@@ -141,7 +145,7 @@ export function HeroAwardsStrip() {
         <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#E4001B]" />
       </div>
 
-      <div className="hs-mask overflow-hidden py-1">
+      <div className="hs-mask w-full max-w-full overflow-hidden py-1">
         <ul className="hs-track flex w-max">
           {row.map((a, i) => {
             const dup = i >= half;

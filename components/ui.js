@@ -27,14 +27,14 @@ export function Eyebrow({ children }) {
 // Home hero eyebrow: glowing pill badge with a star icon, shine sweep and fading underline
 function HeroEyebrow({ children }) {
   return (
-    <div className="mb-7">
-      <div className="eyebrow-badge relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-[#E4001B]/50 bg-[#E4001B]/10 py-2 pl-2 pr-5 shadow-[0_0_28px_-6px_rgba(228,0,27,0.7)] backdrop-blur-md">
+    <div className="mb-7 max-w-full">
+      <div className="eyebrow-badge relative inline-flex max-w-full items-center gap-2.5 overflow-hidden rounded-full border border-[#E4001B]/50 bg-[#E4001B]/10 py-2 pl-2 pr-5 shadow-[0_0_28px_-6px_rgba(228,0,27,0.7)] backdrop-blur-md">
         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#E4001B] text-white shadow-[0_0_12px_rgba(228,0,27,0.9)]">
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
             <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z" />
           </svg>
         </span>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white sm:text-xs">
+        <span className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-white sm:text-xs sm:tracking-[0.28em]">
           {children}
         </span>
       </div>
@@ -162,7 +162,7 @@ const TRUST_MASK =
 function TrustStrip() {
   const row = Array.from({ length: 4 }).flatMap(() => TRUST);
   return (
-    <div className="absolute inset-x-0 bottom-0 z-10 pb-8">
+    <div className="absolute inset-x-0 bottom-0 z-10 w-full max-w-full pb-8">
       {/* Heading above the press logos */}
       <div className="mb-4 flex items-center justify-center gap-4 px-6">
         <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#E4001B] sm:w-20" />
@@ -172,7 +172,7 @@ function TrustStrip() {
         <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#E4001B] sm:w-20" />
       </div>
       <div
-        className="overflow-hidden"
+        className="w-full max-w-full overflow-hidden"
         style={{ WebkitMaskImage: TRUST_MASK, maskImage: TRUST_MASK }}
       >
         <ul className="trust-track flex w-max items-center">
@@ -208,7 +208,7 @@ export function PageHero({
       {large ? <HeroEyebrow>{eyebrow}</HeroEyebrow> : <Eyebrow>{eyebrow}</Eyebrow>}
       <h1
         className={`font-semibold leading-[1.1] tracking-tight ${
-          large ? "text-4xl md:text-[56px]" : "text-4xl md:text-5xl"
+          large ? "text-[2rem] min-[400px]:text-4xl md:text-[56px]" : "text-4xl md:text-5xl"
         }`}
       >
         {lines.map((line, i) => (
@@ -227,8 +227,8 @@ export function PageHero({
     return (
       <section>
         <Container className="grid items-center gap-10 py-12 md:grid-cols-2 md:py-16">
-          <div>{content}</div>
-          <div>{visual}</div>
+          <div className="min-w-0">{content}</div>
+          <div className="min-w-0">{visual}</div>
         </Container>
       </section>
     );
@@ -243,13 +243,14 @@ export function PageHero({
       <Container
         className={`relative z-10 flex items-center ${heightClass} ${
           large
-            ? `pt-[88px] ${trust ? "pb-32" : "pb-12"}`
+            ? `pt-[88px] ${trust ? "pb-40 sm:pb-32" : "pb-12"}`
             : trust
             ? "pt-12 pb-32"
             : "py-12"
         }`}
       >
-        <div className="max-w-[640px]">
+        {/* min-w-0 + w-full: lets the column shrink to the screen instead of growing to the marquee width */}
+        <div className="w-full min-w-0 max-w-[640px]">
           {content}
           {/* Phones and tablets: compact scrolling strip under the buttons */}
           {awards && <HeroAwardsStrip />}
