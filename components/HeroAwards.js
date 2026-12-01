@@ -1,4 +1,6 @@
+"use client";
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 
 // Hero award badges. Files live in /public/images/awards/
 // `zoom` enlarges a badge inside its tile (use it when the image has empty space around it).
@@ -106,27 +108,109 @@ export function HeroAwardsPanel() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Mobile / tablet: compact auto-scrolling strip under the buttons     */
+/* Mobile / tablet: swipeable strip that also auto-scrolls on its own  */
 /* ------------------------------------------------------------------ */
 const STRIP_CSS = `
-.hs-track{animation:hs-scroll 28s linear infinite;will-change:transform}
-@keyframes hs-scroll{
-  from{transform:translateX(0)}
-  to{transform:translateX(-50%)}
-}
-.hs-mask{
+.hs-scroller{
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);
   mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);
 }
-@media (prefers-reduced-motion:reduce){
-  .hs-track{animation:none}
-}
+.hs-scroller::-webkit-scrollbar{display:none}
 `;
 
+const AUTO_SPEED = 28; // px per second
+const RESUME_AFTER = 1600; // ms after the finger lifts
+
 export function HeroAwardsStrip() {
-  // Repeat the set so the loop has no gap
+  const scroller = useRef(null);
+  // 4 identical copies: we keep scrollLeft inside the 2nd copy so it can loop both ways
   const row = [...AWARDS, ...AWARDS, ...AWARDS, ...AWARDS];
-  const half = row.length / 2;
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let last = performance.now();
+    let pos = 0;
+    let inited = false;
+    let touching = false;
+    let visible = true;
+    let resumeTimer = 0;
+
+    const unit = () => el.scrollWidth / 4; // width of one copy
+
+    // Keep scrollLeft inside [unit, 2*unit): every copy looks the same, so this is seamless
+    const wrap = () => {
+      const u = unit();
+      if (!u) return;
+      if (el.scrollLeft >= u * 2) el.scrollLeft -= u;
+      else if (el.scrollLeft < u) el.scrollLeft += u;
+    };
+
+    const hold = () => {
+      touching = true;
+      clearTimeout(resumeTimer);
+    };
+    const release = () => {
+      clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        touching = false;
+        pos = el.scrollLeft;
+      }, RESUME_AFTER);
+    };
+    const onScroll = () => {
+      if (touching) wrap();
+    };
+
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(now - last, 64) / 1000;
+      last = now;
+      const u = unit();
+      if (!u || !visible) return;
+      if (!inited) {
+        pos = u;
+        el.scrollLeft = pos;
+        inited = true;
+        return;
+      }
+      if (touching || reduce) return;
+      pos += AUTO_SPEED * dt;
+      if (pos >= u * 2) pos -= u;
+      el.scrollLeft = pos;
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+      },
+      { threshold: 0 }
+    );
+    io.observe(el);
+
+    el.addEventListener("touchstart", hold, { passive: true });
+    el.addEventListener("touchend", release, { passive: true });
+    el.addEventListener("touchcancel", release, { passive: true });
+    el.addEventListener("scroll", onScroll, { passive: true });
+
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(resumeTimer);
+      io.disconnect();
+      el.removeEventListener("touchstart", hold);
+      el.removeEventListener("touchend", release);
+      el.removeEventListener("touchcancel", release);
+      el.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
   return (
     <div
@@ -145,19 +229,23 @@ export function HeroAwardsStrip() {
         <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#E4001B]" />
       </div>
 
-      <div className="hs-mask w-full max-w-full overflow-hidden py-1">
-        <ul className="hs-track flex w-max">
+      <div
+        ref={scroller}
+        className="hs-scroller w-full max-w-full overflow-x-auto overflow-y-hidden py-1"
+      >
+        <ul className="flex w-max">
           {row.map((a, i) => {
-            const dup = i >= half;
+            const dup = i >= AWARDS.length;
             return (
               <li key={`${i}-${a.src}`} aria-hidden={dup || undefined} className="shrink-0 pr-3">
-                <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white p-2 shadow-[0_6px_18px_rgba(0,0,0,0.4)] sm:h-24 sm:w-24">
+                <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white p-2 shadow-[0_6px_18px_rgba(0,0,0,0.4)] transition duration-150 active:scale-95 active:border-[#E4001B] sm:h-24 sm:w-24">
                   <Image
                     src={a.src}
                     alt={dup ? "" : a.alt}
                     width={160}
                     height={160}
                     sizes="96px"
+                    draggable={false}
                     className="h-full w-full object-contain"
                     style={{ transform: `scale(${a.zoom || 1})` }}
                   />

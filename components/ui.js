@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SafeImage from "./SafeImage";
 import { HeroAwardsPanel, HeroAwardsStrip } from "./HeroAwards";
+import HeroFX from "./HeroFX";
 
 export const RED = "#E4001B";
 
@@ -89,11 +90,51 @@ export function CoreBadge() {
 const HERO_POSTER = "/images/hero-silk.jpg";
 const HERO_VIDEO = "/images/hero-silk.mp4";
 
+/*
+  Mobile tuning knobs (in HERO_CSS below):
+  - --hero-focus : which part of the video is shown on phones ("72% 50%" = x y).
+                   Raise x to move toward the right edge, lower it to move left.
+  - brightness / saturate in the max-width:1023.98px block: raise for a brighter video.
+*/
 const HERO_CSS = `
+/* Full-screen hero (dvh = real visible height on phones, vh as fallback) */
+.hero-full{min-height:100vh;min-height:100dvh}
+
+/* Video framing */
+.hero-media{object-position:var(--hero-focus,72% 50%)}
+@media (min-width:1024px){
+  .hero-media{object-position:right center}
+}
+
+/* Phones and tablets: brighter video, parallax and fade-on-scroll */
+@media (max-width:1023.98px){
+  .hero-media{filter:brightness(1.15) saturate(1.3) contrast(1.05)}
+  .hero-parallax{
+    transform:translate3d(0,calc(var(--hero-p,0) * 60px),0) scale(1.18);
+    will-change:transform;
+  }
+  .hero-content{
+    opacity:calc(1 - var(--hero-p,0) * .9);
+    transform:translate3d(0,calc(var(--hero-p,0) * -24px),0);
+  }
+}
+
+/* Staggered entrance */
+.hero-rise{
+  opacity:0;
+  animation:heroRise .8s cubic-bezier(.2,.8,.2,1) forwards;
+  animation-delay:var(--d,0ms);
+}
+@keyframes heroRise{
+  from{opacity:0;transform:translateY(22px);filter:blur(6px)}
+  to{opacity:1;transform:none;filter:none}
+}
+
 .trust-track{animation:trustScroll 30s linear infinite}
 @keyframes trustScroll{
   0%{transform:translateX(0)}
   100%{transform:translateX(-50%)}}
+.trust-wrap:active .trust-track{animation-play-state:paused}
 
 /* Shine sweeping across the "Award-winning agency" badge */
 .eyebrow-badge::after{
@@ -113,33 +154,42 @@ const HERO_CSS = `
 @media (prefers-reduced-motion:reduce){
   .trust-track{animation:none}
   .eyebrow-badge::after{animation:none}
-  .hero-silk-video{display:none}}
+  .hero-silk-video{display:none}
+  .hero-rise{opacity:1;animation:none}
+  .hero-parallax,.hero-content{transform:none !important;opacity:1 !important}}
 `;
 
 function SilkBackground() {
   return (
     <div aria-hidden className="absolute inset-0 overflow-hidden bg-[#050507]">
-      {/* Poster shows instantly and stays as the fallback */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={HERO_POSTER}
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover object-right"
-      />
-      <video
-        className="hero-silk-video absolute inset-0 h-full w-full object-cover object-right"
-        src={HERO_VIDEO}
-        poster={HERO_POSTER}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-      />
+      {/* Parallax wrapper (moves slowly on phones while scrolling) */}
+      <div className="hero-parallax absolute inset-0">
+        {/* Poster shows instantly and stays as the fallback */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={HERO_POSTER}
+          alt=""
+          className="hero-media absolute inset-0 h-full w-full object-cover"
+        />
+        <video
+          className="hero-silk-video hero-media absolute inset-0 h-full w-full object-cover"
+          src={HERO_VIDEO}
+          poster={HERO_POSTER}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+        />
+      </div>
 
-      {/* Fade on the left so the headline stays readable */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#050507] via-[#050507]/40 to-transparent" />
-      <div className="absolute inset-0 bg-[#050507]/40 lg:hidden" />
+      {/* Desktop: fade on the left so the headline stays readable */}
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-[#050507] via-[#050507]/40 to-transparent lg:block" />
+
+      {/* Phones and tablets: light scrims only, so the video stays visible */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/50 via-[#050507]/5 to-[#050507]/55 lg:hidden" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/45 to-transparent lg:hidden" />
+
       {/* Soft fade at the bottom so the hero blends into the next section */}
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#050507] to-transparent" />
       <style dangerouslySetInnerHTML={{ __html: HERO_CSS }} />
@@ -172,7 +222,7 @@ function TrustStrip() {
         <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#E4001B] sm:w-20" />
       </div>
       <div
-        className="w-full max-w-full overflow-hidden"
+        className="trust-wrap w-full max-w-full overflow-hidden"
         style={{ WebkitMaskImage: TRUST_MASK, maskImage: TRUST_MASK }}
       >
         <ul className="trust-track flex w-max items-center">
@@ -205,20 +255,51 @@ export function PageHero({
 }) {
   const content = (
     <>
-      {large ? <HeroEyebrow>{eyebrow}</HeroEyebrow> : <Eyebrow>{eyebrow}</Eyebrow>}
+      {large ? (
+        <div className="hero-rise" style={{ "--d": "60ms" }}>
+          <HeroEyebrow>{eyebrow}</HeroEyebrow>
+        </div>
+      ) : (
+        <Eyebrow>{eyebrow}</Eyebrow>
+      )}
+
       <h1
         className={`font-semibold leading-[1.1] tracking-tight ${
-          large ? "text-[2rem] min-[400px]:text-4xl md:text-[56px]" : "text-4xl md:text-5xl"
+          large
+            ? "text-[2rem] min-[400px]:text-4xl md:text-[56px] [text-shadow:0_2px_30px_rgba(0,0,0,.5)] lg:[text-shadow:none]"
+            : "text-4xl md:text-5xl"
         }`}
       >
         {lines.map((line, i) => (
-          <span key={i} className="block">
+          <span
+            key={i}
+            className={`block ${large ? "hero-rise" : ""}`}
+            style={large ? { "--d": `${170 + i * 120}ms` } : undefined}
+          >
             {line}
           </span>
         ))}
       </h1>
-      <p className="mt-6 max-w-[460px] text-base leading-relaxed text-white/60">{text}</p>
-      {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
+
+      <p
+        className={`mt-6 max-w-[460px] text-base leading-relaxed ${
+          large
+            ? "hero-rise text-white/80 [text-shadow:0_1px_18px_rgba(0,0,0,.6)] lg:text-white/60 lg:[text-shadow:none]"
+            : "text-white/60"
+        }`}
+        style={large ? { "--d": "430ms" } : undefined}
+      >
+        {text}
+      </p>
+
+      {children && (
+        <div
+          className={`mt-8 flex flex-wrap gap-3 ${large ? "hero-rise" : ""}`}
+          style={large ? { "--d": "550ms" } : undefined}
+        >
+          {children}
+        </div>
+      )}
     </>
   );
 
@@ -234,12 +315,16 @@ export function PageHero({
     );
   }
 
-  // Full-screen hero (when `large`): fills the viewport and tucks under the 88px header
-  const heightClass = large ? "min-h-[100svh]" : "min-h-[380px] md:min-h-[440px]";
+  // Full-screen hero (when `large`): fills the visible screen and tucks under the 88px header
+  const heightClass = large ? "hero-full" : "min-h-[380px] md:min-h-[440px]";
 
   return (
     <section className={`relative overflow-hidden ${large ? "-mt-[88px]" : ""}`}>
       <SilkBackground />
+
+      {/* Interactive layer: finger glow, tap ripples, scroll parallax */}
+      {large && <HeroFX />}
+
       <Container
         className={`relative z-10 flex items-center ${heightClass} ${
           large
@@ -250,10 +335,17 @@ export function PageHero({
         }`}
       >
         {/* min-w-0 + w-full: lets the column shrink to the screen instead of growing to the marquee width */}
-        <div className="w-full min-w-0 max-w-[640px]">
+        <div className={`w-full min-w-0 max-w-[640px] ${large ? "hero-content" : ""}`}>
           {content}
-          {/* Phones and tablets: compact scrolling strip under the buttons */}
-          {awards && <HeroAwardsStrip />}
+          {/* Phones and tablets: compact swipeable strip under the buttons */}
+          {awards && (
+            <div
+              className={large ? "hero-rise" : undefined}
+              style={large ? { "--d": "680ms" } : undefined}
+            >
+              <HeroAwardsStrip />
+            </div>
+          )}
         </div>
       </Container>
 
