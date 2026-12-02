@@ -213,16 +213,7 @@ export default function Footer() {
             <h4 className="mb-4 text-lg font-semibold">Contact us</h4>
 
             <div className="space-y-3.5">
-              {/* Phone */}
-              <a
-                href={PHONE_HREF}
-                className="group flex items-center gap-3 text-[13px] text-white/70 transition hover:text-white"
-              >
-                <span className="flex w-7 shrink-0 justify-center">
-                  <PhoneIcon />
-                </span>
-                <span>{PHONE_DISPLAY}</span>
-              </a>
+
 
               {/* US flag + address */}
               <a
@@ -241,6 +232,18 @@ export default function Footer() {
                   ))}
                 </address>
               </a>
+              
+              {/* Phone */}
+              <a
+                href={PHONE_HREF}
+                className="group flex items-center gap-3 text-[13px] text-white/70 transition hover:text-white"
+              >
+                <span className="flex w-7 shrink-0 justify-center">
+                  <PhoneIcon />
+                </span>
+                <span>{PHONE_DISPLAY}</span>
+              </a>
+
 
               {/* Email: opens Gmail compose */}
               <a
