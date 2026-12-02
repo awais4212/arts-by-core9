@@ -222,10 +222,10 @@ function NameTag({ pin, side, ox, oy }) {
       className={`pointer-events-none absolute hidden ${pin.city ? SHOW_SMALL : SHOW_BIG} ${PLACE_DOT[side]}`}
     >
       <span
-        className={`block whitespace-nowrap rounded border px-1.5 py-[3px] text-[10px] font-semibold leading-none shadow-[0_3px_10px_rgba(0,0,0,0.45)] transition-colors duration-200 xl:text-[11px] ${
+        className={`block whitespace-nowrap rounded-md border px-2 py-1 text-[12px] font-semibold leading-none tracking-[0.01em] shadow-[0_4px_14px_rgba(0,0,0,0.55)] transition-colors duration-200 xl:text-[13px] min-[1536px]:text-[14px] ${
           pin.hq
             ? "border-[#E4001B] bg-[#E4001B] text-white"
-            : "border-white/10 bg-[#0b0b0d]/80 text-white/90 group-hover:border-[#E4001B] group-hover:text-white"
+            : "border-white/20 bg-[#0b0b0d]/90 text-white group-hover:border-[#E4001B]"
         }`}
         style={ox || oy ? { transform: `translate(${ox || 0}px, ${oy || 0}px)` } : undefined}
       >
@@ -238,13 +238,13 @@ function NameTag({ pin, side, ox, oy }) {
 function HoverCard({ pin, below }) {
   return (
     <span
-      className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-[#101012] px-3 py-2 text-left opacity-0 shadow-[0_10px_30px_rgba(0,0,0,0.6)] transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${
+      className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-[#101012] px-3.5 py-2.5 text-left opacity-0 shadow-[0_10px_30px_rgba(0,0,0,0.6)] transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${
         below ? "top-full mt-3" : "bottom-full mb-3"
       }`}
     >
-      <span className="block text-xs font-semibold text-white">{pin.name}</span>
-      <span className="block text-[10px] text-white/55">{pin.area}</span>
-      <span className="mt-1 block text-[10px] font-semibold text-[#E4001B]">View location →</span>
+      <span className="block text-sm font-semibold text-white">{pin.name}</span>
+      <span className="block text-xs text-white/60">{pin.area}</span>
+      <span className="mt-1 block text-xs font-semibold text-[#E4001B]">View location →</span>
     </span>
   );
 }
@@ -313,7 +313,7 @@ export default function WorldMap({ variant = "footprint", children }) {
             <span
               key={t.label}
               aria-hidden
-              className="pointer-events-none absolute hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-white/70 sm:block lg:text-xs"
+              className="pointer-events-none absolute hidden whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-white/80 sm:block lg:text-sm"
               style={{ left: `${x}%`, top: `${y}%`, transform: `translateX(${t.shift})` }}
             >
               {t.label}
