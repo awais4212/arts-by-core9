@@ -14,8 +14,7 @@ const fade =
 const PHONE_DISPLAY = "+1 737-294-6348";
 const PHONE_HREF = "tel:+17372946348";
 const ADDRESS_LINES = [
-  "San Jose, CA, United States",
-  "2150 N First St #95131 Ste 400 3004, San Jose, CA 95131",
+  "2150 N First St #95131 Ste 400 3004, San Jose, CA, United States",
 ];
 
 // Opens your exact Google Maps location (new tab; opens the Maps app on phones)
@@ -23,6 +22,13 @@ const MAP_HREF = "https://maps.app.goo.gl/Ps26bv68aEriEdPn9";
 
 // Opens Gmail compose in a new tab with our address pre-filled in "To"
 const GMAIL_COMPOSE_HREF = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}`;
+
+// Round badges shown under the contact details (swap these for your own badge images)
+const BADGES = [
+  { src: "/images/awards/award-1.webp", alt: "Award badge 1" },
+  { src: "/images/awards/award-2.webp", alt: "Award badge 2" },
+  { src: "/images/awards/award-3.webp", alt: "Award badge 3" },
+];
 
 // Footer columns without "Products"
 const COLS = FOOTER_COLS.filter(
@@ -51,15 +57,39 @@ function UsFlag() {
   );
 }
 
-// Original full-color Gmail logo (inline SVG)
-function GmailLogo() {
+// Red outline phone icon
+function PhoneIcon() {
   return (
-    <svg aria-label="Gmail" role="img" viewBox="0 0 48 48" className="h-5 w-5 shrink-0">
-      <path fill="#4caf50" d="M45,16.2l-5,2.75l-5,4.75L35,40h7c1.657,0,3-1.343,3-3V16.2z" />
-      <path fill="#1e88e5" d="M3,16.2l3.614,1.71L13,23.7V40H6c-1.657,0-3-1.343-3-3V16.2z" />
-      <polygon fill="#e53935" points="35,11.2 24,19.45 13,11.2 12,17 13,23.7 24,31.95 35,23.7 36,17" />
-      <path fill="#c62828" d="M3,12.298V16.2l10,7.5V11.2L9.876,8.859C9.132,8.301,8.228,8,7.298,8h0C4.924,8,3,9.924,3,12.298z" />
-      <path fill="#fbc02d" d="M45,12.298V16.2l-10,7.5V11.2l3.124-2.341C38.868,8.301,39.772,8,40.702,8h0C43.076,8,45,9.924,45,12.298z" />
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#E4001B"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5 shrink-0"
+    >
+      <path d="M22 16.92v3a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.8 19.8 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.12.9.34 1.78.66 2.62a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.46-1.23a2 2 0 012.11-.45c.84.32 1.72.54 2.62.66A2 2 0 0122 16.92z" />
+    </svg>
+  );
+}
+
+// Red outline mail icon
+function MailIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#E4001B"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5 shrink-0"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
     </svg>
   );
 }
@@ -149,50 +179,68 @@ export default function Footer() {
           <Reveal delay={(COLS.length + 1) * 90}>
             <h4 className="mb-4 text-lg font-semibold">Contact us</h4>
 
-            {/* Flag + phone + address */}
-            <div className="flex items-start gap-3">
-              <UsFlag />
-              <div>
-                <a
-                  href={PHONE_HREF}
-                  className="text-[15px] font-medium text-white transition hover:text-[#E4001B]"
-                >
-                  {PHONE_DISPLAY}
-                </a>
-                <address className="mt-2 text-[13px] not-italic leading-relaxed text-white/70">
-                  <a
-                    href={MAP_HREF}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Open our address in Google Maps"
-                    className="block transition hover:text-white"
-                  >
-                    {ADDRESS_LINES.map((line) => (
-                      <div key={line}>{line}</div>
-                    ))}
-                  </a>
+            <div className="space-y-3.5">
+              {/* Phone */}
+              <a
+                href={PHONE_HREF}
+                className="group flex items-center gap-3 text-[13px] text-white/70 transition hover:text-white"
+              >
+                <span className="flex w-7 shrink-0 justify-center">
+                  <PhoneIcon />
+                </span>
+                <span>{PHONE_DISPLAY}</span>
+              </a>
+
+              {/* US flag + address */}
+              <a
+                href={MAP_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open our address in Google Maps"
+                className="flex items-start gap-3 text-[13px] leading-relaxed text-white/70 transition hover:text-white"
+              >
+                <span className="mt-0.5 flex w-7 shrink-0 justify-center">
+                  <UsFlag />
+                </span>
+                <address className="not-italic">
+                  {ADDRESS_LINES.map((line) => (
+                    <div key={line}>{line}</div>
+                  ))}
                 </address>
-              </div>
+              </a>
+
+              {/* Email: opens Gmail compose */}
+              <a
+                href={GMAIL_COMPOSE_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Email us at ${EMAIL}`}
+                className="group flex items-center gap-3 text-[13px] text-white/70 transition hover:text-white"
+              >
+                <span className="flex w-7 shrink-0 justify-center">
+                  <MailIcon />
+                </span>
+                <span>{EMAIL}</span>
+              </a>
             </div>
 
-            {/* Gmail logo sits directly under the flag, email in white; opens Gmail compose */}
-            <a
-              href={GMAIL_COMPOSE_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Email us at ${EMAIL}`}
-              className="group mt-3 flex items-center gap-3 text-[13px] text-white"
-            >
-              <span className="flex w-7 shrink-0 justify-center">
-                <GmailLogo />
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="underline decoration-white/40 underline-offset-4 transition group-hover:decoration-white">
-                  {EMAIL}
+            {/* Badges: solid white circles so they stand out on the dark footer */}
+            <div className="mt-6 flex items-center gap-4">
+              {BADGES.map((b) => (
+                <span
+                  key={b.src}
+                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-[0_0_0_1px_rgba(255,255,255,0.15),0_8px_24px_-8px_rgba(228,0,27,0.45)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.3),0_12px_28px_-6px_rgba(228,0,27,0.7)]"
+                >
+                  <Image
+                    src={b.src}
+                    alt={b.alt}
+                    width={56}
+                    height={56}
+                    className="h-full w-full rounded-full object-contain"
+                  />
                 </span>
-                <span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
-              </span>
-            </a>
+              ))}
+            </div>
           </Reveal>
         </div>
 
