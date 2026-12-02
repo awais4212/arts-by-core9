@@ -1,19 +1,10 @@
-import { PageHero, Section, Eyebrow, Heading, Button, ImageCard } from "@/components/ui";
+import { PageHero, Section, Button } from "@/components/ui";
 import { STATS } from "@/lib/data";
 import Testimonials from "@/components/Testimonials";
 import PartnersPlatforms from "@/components/PartnersPlatforms";
 import ServicesSection from "../components/SevicesSection";
 import HomeMap from "../components/HomeMap";
-
-const P = "/images/portfolio";
-
-// Portfolio section: four featured pieces
-const HOME_WORK = [
-  { title: "Illustrations", sub: "Featured artwork", image: `${P}/artwork/artwork-10.webp`, href: "/our-work/artworks#illustrations" },
-  { title: "Book Covers", sub: "Featured covers", image: `${P}/covers/covers-01.webp`, href: "/our-work/artworks#book-covers" },
-  { title: "Logo Design", sub: "Featured logos", image: `${P}/logos/logos_1.webp`, href: "/our-work/artworks#logos" },
-  { title: "Comics", sub: "Featured comics", image: `${P}/comics/comics-1.jpg`, href: "/our-work/comics" },
-];
+import PortfolioShowcase from "@/components/PortfolioShowcase";
 
 export default function Home() {
   return (
@@ -41,26 +32,7 @@ export default function Home() {
       <ServicesSection />
 
       {/* Work */}
-      <Section>
-        <Eyebrow>OUR WORK</Eyebrow>
-        <Heading>A portfolio that speaks</Heading>
-        <p className="mt-4 text-sm text-white/60">
-          A selection of work across branding, illustration, comics and digital design.
-        </p>
-        <div className="mt-10 grid grid-cols-2 gap-5 lg:grid-cols-4">
-          {HOME_WORK.map((w) => (
-            <ImageCard
-              key={w.title}
-              title={w.title}
-              sub={w.sub}
-              image={w.image}
-              aspect="aspect-[3/4]"
-              titleClass="text-base"
-              href={w.href}
-            />
-          ))}
-        </div>
-      </Section>
+      <PortfolioShowcase />
 
       {/* Partners & Platforms */}
       <PartnersPlatforms />
