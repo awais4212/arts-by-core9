@@ -235,12 +235,17 @@ function NameTag({ pin, side, ox, oy }) {
   );
 }
 
-function HoverCard({ pin, below }) {
+// Hover card. Instead of always being centred on its pin (which pushed pins near the left or
+// right edge of the map past the edge of the page and created a horizontal scrollbar), the
+// card's horizontal position is clamped so it always stays inside the map (see .map-tip below).
+// `x` = the pin's position in % of the map width, `nx` = the pin's extra pixel nudge.
+function HoverCard({ pin, below, x, nx }) {
   return (
     <span
-      className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-[#101012] px-3.5 py-2.5 text-left opacity-0 shadow-[0_10px_30px_rgba(0,0,0,0.6)] transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${
+      className={`map-tip pointer-events-none absolute left-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-[#101012] px-3.5 py-2.5 text-left opacity-0 shadow-[0_10px_30px_rgba(0,0,0,0.6)] transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${
         below ? "top-full mt-3" : "bottom-full mb-3"
       }`}
+      style={{ "--px": x, "--nx": nx || 0 }}
     >
       <span className="block text-sm font-semibold text-white">{pin.name}</span>
       <span className="block text-xs text-white/60">{pin.area}</span>
@@ -278,7 +283,7 @@ function Pin({ pin }) {
         <span className="relative block h-[7px] w-[7px] rounded-full border border-white bg-[#E4001B] shadow-[0_0_6px_rgba(228,0,27,0.9)] transition-transform duration-200 group-hover:scale-[1.8] group-focus-visible:scale-[1.8] lg:h-[9px] lg:w-[9px]" />
       )}
       <NameTag pin={pin} side={side} ox={ox} oy={oy} />
-      <HoverCard pin={pin} below={side === "t"} />
+      <HoverCard pin={pin} below={side === "t"} x={x} nx={g.nx} />
     </Link>
   );
 }
@@ -288,7 +293,7 @@ export default function WorldMap({ variant = "footprint", children }) {
   const v = home ? HOME_VIEW : FULL_VIEW;
 
   return (
-    <div className="relative w-full">
+    <div className={`relative w-full ${home ? "map-root" : ""}`}>
       <svg
         viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`}
         className="block w-full"
@@ -348,6 +353,22 @@ export default function WorldMap({ variant = "footprint", children }) {
           100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
         }
         @media (prefers-reduced-motion: reduce) { .map-ping { animation: none; } }
+
+        /* Home map is a size container, so 1cqw = 1% of the map width (used by .map-tip) */
+        .map-root { container-type: inline-size; }
+
+        /* Hover cards: centred on their pin, but clamped so they never leave the map.
+           Fallback (very old browsers): plain centring, same as before. */
+        .map-tip { transform: translateX(-50%); }
+        @supports (width: 1cqw) {
+          .map-tip {
+            /* pin centre, measured from the left edge of the map */
+            --cx: calc(var(--px, 50) * 1cqw + var(--nx, 0) * 1px);
+            /* centred, but not past the right edge, and never past the left edge */
+            transform: translateX(max(calc(-1 * var(--cx)), min(-50%, calc(100cqw - var(--cx) - 100%))));
+          }
+        }
+        @media (prefers-reduced-motion: reduce) { .map-tip { transition: none; } }
       `}</style>
     </div>
   );

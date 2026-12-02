@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import { DM_Sans } from "next/font/google";
 import "./globals.css";
@@ -27,7 +26,7 @@ export const metadata = {
         type: "image/png",
       },
     ],
-    shortcut: "/favicon.webp",
+    shortcut: "/icon.png",
   },
 
   keywords: [
