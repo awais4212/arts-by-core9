@@ -32,7 +32,7 @@ const BADGES = [
 
 // Footer columns without "Products"
 const COLS = FOOTER_COLS.filter(
-  (col) => col.title.trim().toLowerCase() !== "products"
+  (col) => col.title.trim().toLowerCase() !== "products",
 );
 
 function UsFlag() {
@@ -45,13 +45,25 @@ function UsFlag() {
     >
       <rect width="28" height="20" fill="#fff" />
       {[0, 2, 4, 6, 8, 10, 12].map((i) => (
-        <rect key={i} y={i * (20 / 13)} width="28" height={20 / 13} fill="#B22234" />
+        <rect
+          key={i}
+          y={i * (20 / 13)}
+          width="28"
+          height={20 / 13}
+          fill="#B22234"
+        />
       ))}
       <rect width="12" height={(20 / 13) * 7} fill="#3C3B6E" />
       {[0, 1, 2, 3].map((r) =>
         [0, 1, 2].map((c) => (
-          <circle key={`${r}-${c}`} cx={2.2 + c * 3.8} cy={1.8 + r * 2.9} r="0.6" fill="#fff" />
-        ))
+          <circle
+            key={`${r}-${c}`}
+            cx={2.2 + c * 3.8}
+            cy={1.8 + r * 2.9}
+            r="0.6"
+            fill="#fff"
+          />
+        )),
       )}
     </svg>
   );
@@ -105,7 +117,11 @@ function LocationTicker() {
         <ul className="marquee-track flex w-max items-center">
           {[0, 1].map((copy) =>
             LOCATIONS.map((l) => (
-              <li key={`${copy}-${l.slug}`} aria-hidden={copy === 1} className="flex items-center">
+              <li
+                key={`${copy}-${l.slug}`}
+                aria-hidden={copy === 1}
+                className="flex items-center"
+              >
                 <Link
                   href={`/locations/${l.slug}`}
                   tabIndex={copy === 1 ? -1 : undefined}
@@ -117,7 +133,7 @@ function LocationTicker() {
                   ✦
                 </span>
               </li>
-            ))
+            )),
           )}
         </ul>
       </div>
@@ -129,22 +145,31 @@ export default function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-white/10 bg-black">
       {/* Ambient glows */}
-      <div aria-hidden className="glow-float pointer-events-none absolute -top-32 left-[15%] h-72 w-72 rounded-full bg-[#E4001B]/20 blur-[120px]" />
-      <div aria-hidden className="glow-float-delay pointer-events-none absolute right-[8%] top-1/3 h-80 w-80 rounded-full bg-[#E4001B]/10 blur-[130px]" />
+      <div
+        aria-hidden
+        className="glow-float pointer-events-none absolute -top-32 left-[15%] h-72 w-72 rounded-full bg-[#E4001B]/20 blur-[120px]"
+      />
+      <div
+        aria-hidden
+        className="glow-float-delay pointer-events-none absolute right-[8%] top-1/3 h-80 w-80 rounded-full bg-[#E4001B]/10 blur-[130px]"
+      />
 
       <Container className="relative py-16">
         {/* Big call to action */}
         <Reveal>
           <div className="flex flex-col items-start justify-between gap-8 border-b border-white/10 pb-14 md:flex-row md:items-end">
             <h2 className="max-w-[640px] text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
-              Let&apos;s make something <span className="text-shimmer">unforgettable.</span>
+              Let&apos;s make something{" "}
+              <span className="text-shimmer">unforgettable.</span>
             </h2>
             <Link
               href="/contact"
               className="btn-shine group inline-flex items-center gap-3 rounded-full bg-[#E4001B] px-7 py-4 text-sm font-semibold transition duration-300 hover:shadow-[0_12px_40px_-10px_#E4001B]"
             >
               Start a project
-              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>
+              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">
+                →
+              </span>
             </Link>
           </div>
         </Reveal>
@@ -152,8 +177,16 @@ export default function Footer() {
         {/* Link columns */}
         <div className="mt-14 grid gap-10 md:grid-cols-[1.2fr_1fr_1fr_1fr_1.4fr]">
           <Reveal>
-            <Image src="/logo.png" alt="Arts by Core9" width={220} height={70} className="h-14 w-auto" />
-            <p className="mt-4 text-sm text-white/70">Creative ideas. Made unforgettable.</p>
+            <Image
+              src="/logo.png"
+              alt="Arts by Core9"
+              width={220}
+              height={70}
+              className="h-14 w-auto"
+            />
+            <p className="mt-4 text-sm text-white/70">
+              Transforming Ideas Into Impactful Designs.
+            </p>
           </Reveal>
 
           {COLS.map((col, i) => (
@@ -258,16 +291,25 @@ export default function Footer() {
         <div className="mt-10 flex flex-col items-center justify-between gap-5 border-t border-white/10 pt-6 text-xs text-white/50 md:flex-row">
           <span>© 2026 Arts by Core9. All rights reserved.</span>
           <div className="flex items-center gap-4">
-            <Link href="/privacy-policy" className="transition hover:text-white">Privacy Policy</Link>
+            <Link
+              href="/privacy-policy"
+              className="transition hover:text-white"
+            >
+              Privacy Policy
+            </Link>
             <span className="h-3 w-px bg-white/20" />
-            <Link href="/terms-of-service" className="transition hover:text-white">Terms of Service</Link>
+            <Link
+              href="/terms-of-service"
+              className="transition hover:text-white"
+            >
+              Terms of Service
+            </Link>
           </div>
           <BackToTop />
         </div>
       </Container>
 
       {/* Giant wordmark: solid red gradient fill, clearly visible, fades softly toward the bottom */}
-      
     </footer>
   );
 }

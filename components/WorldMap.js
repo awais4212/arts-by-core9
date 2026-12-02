@@ -3,21 +3,9 @@ import { MAP_W, MAP_H, project, BASE_DOTS, US_DOTS, EU_DOTS } from "@/lib/world-
 import { LOCATIONS } from "@/lib/locations";
 import { GEO } from "@/lib/location-geo";
 
-// Australia and New Zealand are highlighted by picking their dots out of the base map
-function dotsInBox(x0, x1, y0, y1) {
-  let out = "";
-  for (const m of BASE_DOTS.matchAll(/M([\d.]+) ([\d.]+)h0/g)) {
-    const x = Number(m[1]);
-    const y = Number(m[2]);
-    if (x >= x0 && x <= x1 && y >= y0 && y <= y1) out += m[0];
-  }
-  return out;
-}
-const AU_DOTS = dotsInBox(790, 905, 266, 346);
 // New Zealand has only 8 dots in the base map, so a few extra ones are added on the same grid
 // to fill out the North and South Islands. Delete NZ_EXTRA to go back to the original shape.
 const NZ_EXTRA = "M963.3 331.9h0M963.3 343.4h0M946.7 349.2h0M950.0 355.0h0M946.7 360.7h0M943.3 366.5h0";
-const NZ_DOTS = dotsInBox(930, 975, 320, 375) + NZ_EXTRA;
 
 // The footprint variant shows the whole 1000x400 canvas.
 // The home variant is cropped to where the dots really are (no empty margins).
@@ -37,6 +25,14 @@ const REGION_TAGS = [
   { label: "Australia", lon: 126, lat: -47.5, shift: "-50%" },
   { label: "New Zealand", lon: 177, lat: -49, shift: "-100%" },
 ];
+
+// Name tag overrides, keyed by the place name shown on the map.
+// Format: [side, extra x px, extra y px]  side = "t" above, "b" below, "l" left, "r" right.
+// Used to stop neighbouring labels from overlapping (this wins over lib/location-geo.js).
+const LABEL_OVERRIDES = {
+  "Los Angeles": ["l", 0, 0],
+  Austin: ["l", 0, 0],
+};
 
 // Position (in %) of a lon/lat inside a given view of the map
 const at = (lon, lat, v = FULL_VIEW) => {
@@ -70,29 +66,160 @@ const PINS = LOCATIONS.flatMap((l) => {
   }
 }
 
-// Name tag position classes, per marker type.
+// ---------- Dot helpers ----------
+const DOT_RE = /M([\d.]+) ([\d.]+)h0/g;
+const parseDots = (s) => [...s.matchAll(DOT_RE)].map((m) => [Number(m[1]), Number(m[2]), m[0]]);
+const inUS = (lon, lat) => lon >= -125 && lon <= -66 && lat >= 24 && lat <= 50;
+
+// Convert map coordinates back to lon/lat (inverse of project)
+const SCALE = project(1, 0)[0] - project(0, 0)[0];
+const unproject = (x, y) => [(x - project(0, 0)[0]) / SCALE, (project(0, 0)[1] - y) / SCALE];
+
+function inPoly(lon, lat, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+// ---------- Middle East: dots that were missing from the base map ----------
+// The base data has no dots between Africa and India (Arabian Peninsula, Iraq, southern Iran).
+// They are generated here on the same dot grid, from rough land outlines [longitude, latitude].
+const ME_LAND = [
+  // Arabian Peninsula + Jordan, Iraq, Kuwait, Yemen, Oman, UAE, Qatar
+  [[32.5, 31.5], [48.5, 31.5], [47.5, 30.2], [48.5, 29.0], [50.0, 26.5], [51.2, 25.3], [51.6, 24.2], [54.0, 24.1], [56.0, 25.5], [56.8, 24.5], [58.5, 23.6], [59.8, 22.5], [58.3, 20.5], [57.5, 18.7], [55.5, 17.0], [52.5, 16.2], [49.5, 14.6], [46.0, 13.2], [43.5, 12.7], [42.8, 14.5], [42.5, 16.5], [41.0, 19.5], [39.0, 22.0], [37.5, 25.0], [35.5, 27.5], [34.9, 29.4], [34.3, 31.0]],
+  // Southern Iran (down to the Gulf of Oman)
+  [[48.5, 31.5], [62, 31.5], [62, 25.3], [60.6, 25.3], [57.8, 25.6], [56.3, 27.0], [54.5, 26.7], [52, 27.5], [50.8, 28.9], [49.5, 29.9], [48.5, 30.3]],
+];
+// Dot rows between 31N and 10N; they alternate between two horizontal offsets (hex grid)
+const ME_ROWS = [147.1, 152.9, 158.7, 164.4, 170.2, 176.0, 181.8, 187.5, 193.3, 199.1, 204.8];
+const ME_DOTS = (() => {
+  const step = 20 / 3; // horizontal spacing between dots
+  let out = "";
+  ME_ROWS.forEach((y, i) => {
+    const offset = i % 2 === 0 ? 0.5 : 0;
+    for (let k = 80; k <= 100; k++) {
+      const x = (k + offset) * step;
+      const [lon, lat] = unproject(x, y);
+      if (ME_LAND.some((poly) => inPoly(lon, lat, poly))) out += `M${x.toFixed(1)} ${y.toFixed(1)}h0`;
+    }
+  });
+  return out;
+})();
+
+// ---------- United States: only the states where we work are red ----------
+// Dots that fall inside one of these (rough) state outlines turn red.
+// Each outline is a list of [longitude, latitude] points. Add or delete entries to change states.
+const US_STATES = [
+  {
+    name: "California",
+    poly: [[-124.4, 42], [-120, 42], [-120, 39], [-114.6, 35], [-114.7, 32.7], [-117.1, 32.5], [-118.5, 34], [-120.6, 34.5], [-122.5, 37.5], [-124.1, 40.3]],
+  },
+  {
+    name: "Texas",
+    poly: [[-106.6, 32], [-103, 32], [-103, 36.5], [-100, 36.5], [-100, 34.5], [-97, 33.8], [-94.5, 33.6], [-94, 31], [-93.8, 29.7], [-97, 27.8], [-97.2, 25.9], [-99.5, 27.5], [-101.4, 29.8], [-104.5, 29.6], [-106.6, 31.8]],
+  },
+  {
+    name: "Florida",
+    poly: [[-87.6, 30.3], [-85, 30.7], [-81.5, 30.7], [-80, 27], [-80.4, 25.2], [-81.8, 26], [-82.8, 28], [-83.5, 29.7], [-85.3, 29.7]],
+  },
+  {
+    name: "New York",
+    poly: [[-79.8, 42], [-79, 43.3], [-76.3, 43.6], [-74.7, 45], [-73.4, 45], [-73.3, 42], [-73.7, 41], [-72, 41], [-74, 40.5], [-75, 41.9]],
+  },
+  {
+    name: "Illinois",
+    poly: [[-91.5, 40.2], [-90.2, 42.5], [-87.5, 42.5], [-87.5, 39.5], [-88, 37.5], [-89.2, 37]],
+  },
+  {
+    name: "Delaware",
+    poly: [[-75.8, 39.8], [-75.4, 39.8], [-75, 38.5], [-75.8, 38.5]],
+  },
+];
+
+// ---------- Which dots are red ----------
+// Everything outside the US: exactly ONE red dot per location pin (England, Scotland, Wales,
+// Northern Ireland, Norway, each Australian state, each New Zealand city...). Every pin gets its
+// own dot. A pin with no land dot within MAX_PIN_DOT_DIST map units (e.g. Hobart) gets none.
+const MAX_PIN_DOT_DIST = 12;
+
+const ALL_DOTS = [
+  ...parseDots(BASE_DOTS),
+  ...parseDots(US_DOTS),
+  ...parseDots(EU_DOTS),
+  ...parseDots(NZ_EXTRA),
+  ...parseDots(ME_DOTS),
+];
+
+const RED = (() => {
+  const red = new Set();
+  const usDots = parseDots(US_DOTS);
+
+  // US: every dot inside a listed state
+  for (const d of usDots) {
+    const [lon, lat] = unproject(d[0], d[1]);
+    if (US_STATES.some((s) => inPoly(lon, lat, s.poly))) red.add(d[2]);
+  }
+
+  for (const p of PINS) {
+    const { lon, lat } = p.g;
+    const [px, py] = project(lon, lat);
+
+    if (inUS(lon, lat)) {
+      // US safety net: the dot under every US pin is red (tiny states like Delaware)
+      let best = null;
+      let bestD = Infinity;
+      for (const d of usDots) {
+        const dist = Math.hypot(d[0] - px, d[1] - py);
+        if (dist < bestD) {
+          bestD = dist;
+          best = d;
+        }
+      }
+      if (best) red.add(best[2]);
+      continue;
+    }
+
+    // Rest of the world: nearest dot not already used by another pin
+    let best = null;
+    let bestD = Infinity;
+    for (const d of ALL_DOTS) {
+      if (red.has(d[2])) continue;
+      const dist = Math.hypot(d[0] - px, d[1] - py);
+      if (dist < bestD) {
+        bestD = dist;
+        best = d;
+      }
+    }
+    if (best && bestD <= MAX_PIN_DOT_DIST) red.add(best[2]);
+  }
+  return red;
+})();
+
+// Grey = every dot in the world that is not red (de-duplicated so nothing is drawn twice)
+const GREY_DOTS = [...new Set(ALL_DOTS.map((d) => d[2]))].filter((s) => !RED.has(s)).join("");
+const RED_DOTS = [...RED].join("");
+
+// Name tag position classes (all markers are small dots).
 // Sides: t = above the marker, b = below it, l = left of it, r = right of it.
-const PLACE_PIN = {
-  t: "bottom-full left-1/2 -translate-x-1/2 mb-1",
-  b: "top-full left-1/2 -translate-x-1/2 mt-1",
-  l: "right-full top-[40%] -translate-y-1/2 mr-1.5",
-  r: "left-full top-[40%] -translate-y-1/2 ml-1.5",
-};
 const PLACE_DOT = {
   t: "bottom-full left-1/2 -translate-x-1/2 -mb-[3px]",
   b: "top-full left-1/2 -translate-x-1/2 -mt-[3px]",
   l: "right-full top-1/2 -translate-y-1/2 -mr-[3px]",
   r: "left-full top-1/2 -translate-y-1/2 -ml-[3px]",
 };
-// Big pins show names from lg up; the dense city dots only from 2xl, where there is room
-const SHOW_PIN = "lg:block";
-const SHOW_DOT = "min-[1536px]:block";
+// Main locations (US, Norway...) show names from lg up; the dense city dots only from 2xl, where there is room
+const SHOW_BIG = "lg:block";
+const SHOW_SMALL = "min-[1536px]:block";
 
-function NameTag({ pin, side, ox, oy, dot }) {
+function NameTag({ pin, side, ox, oy }) {
   return (
     <span
       aria-hidden
-      className={`pointer-events-none absolute hidden ${dot ? SHOW_DOT : SHOW_PIN} ${(dot ? PLACE_DOT : PLACE_PIN)[side]}`}
+      className={`pointer-events-none absolute hidden ${pin.city ? SHOW_SMALL : SHOW_BIG} ${PLACE_DOT[side]}`}
     >
       <span
         className={`block whitespace-nowrap rounded border px-1.5 py-[3px] text-[10px] font-semibold leading-none shadow-[0_3px_10px_rgba(0,0,0,0.45)] transition-colors duration-200 xl:text-[11px] ${
@@ -122,58 +249,34 @@ function HoverCard({ pin, below }) {
   );
 }
 
+// Every location (US, Norway, UK, Australia, New Zealand...) uses the same small dot marker
 function Pin({ pin }) {
   const g = pin.g;
   const { x, y } = at(g.lon, g.lat, HOME_VIEW);
   // label: [side, ox, oy]  side = "t" | "b" | "l" | "r"; ox / oy = optional extra pixel nudge
-  const [side = "t", ox = 0, oy = 0] = g.label || [];
-
-  // Small dot marker for city pins: keeps Australia, New Zealand and the UK readable
-  if (pin.city) {
-    return (
-      <Link
-        href={pin.href}
-        aria-label={`${pin.name} location`}
-        className="group absolute z-10 flex h-5 w-5 items-center justify-center outline-none hover:z-30 focus-visible:z-30"
-        style={{
-          left: `${x}%`,
-          top: `${y}%`,
-          transform: `translate(calc(-50% + ${g.nx || 0}px), calc(-50% + ${g.ny || 0}px))`,
-        }}
-      >
-        {g.small ? (
-          // Tiny white dot with a thin red ring: leaves the land dots underneath visible (New Zealand)
-          <span className="block h-[5px] w-[5px] rounded-full bg-white shadow-[0_0_0_1.5px_rgba(228,0,27,0.95)] transition-transform duration-200 group-hover:scale-[2] group-focus-visible:scale-[2] lg:h-[6px] lg:w-[6px]" />
-        ) : (
-          <span className="block h-[7px] w-[7px] rounded-full border border-white bg-[#E4001B] shadow-[0_0_6px_rgba(228,0,27,0.9)] transition-transform duration-200 group-hover:scale-[1.8] group-focus-visible:scale-[1.8] lg:h-[9px] lg:w-[9px]" />
-        )}
-        <NameTag pin={pin} side={side} ox={ox} oy={oy} dot />
-        <HoverCard pin={pin} below={side === "t"} />
-      </Link>
-    );
-  }
+  const [side = "t", ox = 0, oy = 0] = LABEL_OVERRIDES[pin.name] || g.label || [];
 
   return (
     <Link
       href={pin.href}
       aria-label={`${pin.name} location`}
-      className="group absolute z-10 outline-none hover:z-30 focus-visible:z-30"
+      className="group absolute z-10 flex h-5 w-5 items-center justify-center outline-none hover:z-30 focus-visible:z-30"
       style={{
         left: `${x}%`,
         top: `${y}%`,
-        transform: `translate(calc(-50% + ${g.nx || 0}px), calc(-100% + ${g.ny || 0}px))`,
+        transform: `translate(calc(-50% + ${g.nx || 0}px), calc(-50% + ${g.ny || 0}px))`,
       }}
     >
-      <span className="map-ping absolute left-1/2 top-full h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E4001B]/50 lg:h-3 lg:w-3" />
-      <svg
-        viewBox="0 0 20 28"
-        aria-hidden="true"
-        className="relative h-[20px] w-[14px] origin-bottom drop-shadow-[0_1px_4px_rgba(228,0,27,0.5)] transition-transform duration-200 group-hover:scale-125 group-focus-visible:scale-125 lg:h-[26px] lg:w-[18px]"
-      >
-        <path d="M10 0C4.5 0 0 4.4 0 9.9 0 17 10 28 10 28s10-11 10-18.1C20 4.4 15.5 0 10 0z" fill="#E4001B" />
-        <circle cx="10" cy="10" r="3.6" fill="#fff" />
-      </svg>
-
+      {/* Soft pulse behind the headquarters dot */}
+      {pin.hq && (
+        <span className="map-ping absolute left-1/2 top-1/2 h-3 w-3 rounded-full bg-[#E4001B]/50 lg:h-4 lg:w-4" />
+      )}
+      {g.small ? (
+        // Tiny white dot with a thin red ring: leaves the land dots underneath visible (New Zealand)
+        <span className="relative block h-[5px] w-[5px] rounded-full bg-white shadow-[0_0_0_1.5px_rgba(228,0,27,0.95)] transition-transform duration-200 group-hover:scale-[2] group-focus-visible:scale-[2] lg:h-[6px] lg:w-[6px]" />
+      ) : (
+        <span className="relative block h-[7px] w-[7px] rounded-full border border-white bg-[#E4001B] shadow-[0_0_6px_rgba(228,0,27,0.9)] transition-transform duration-200 group-hover:scale-[1.8] group-focus-visible:scale-[1.8] lg:h-[9px] lg:w-[9px]" />
+      )}
       <NameTag pin={pin} side={side} ox={ox} oy={oy} />
       <HoverCard pin={pin} below={side === "t"} />
     </Link>
@@ -195,13 +298,10 @@ export default function WorldMap({ variant = "footprint", children }) {
         strokeLinecap="round"
         strokeWidth={home ? 5.8 : 4.8}
       >
-        <path d={BASE_DOTS} stroke={home ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.16)"} />
-        <g stroke="#E4001B" opacity={home ? 0.95 : 1}>
-          <path d={US_DOTS} />
-          <path d={EU_DOTS} />
-          <path d={AU_DOTS} />
-          <path d={NZ_DOTS} />
-        </g>
+        {/* Grey dots: the whole world, every country */}
+        <path d={GREY_DOTS} stroke={home ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.16)"} />
+        {/* Red dots: US states we work in + one dot per location elsewhere */}
+        <path d={RED_DOTS} stroke="#E4001B" opacity={home ? 0.95 : 1} />
       </svg>
 
       {home && PINS.map((p) => <Pin key={p.key} pin={p} />)}
