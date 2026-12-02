@@ -86,7 +86,7 @@ export default function Header() {
           {/* Logo */}
           <Link href="/" aria-label="Arts by Core9 home" onClick={closeAll}>
             <Image
-              src="/logo.png"
+              src="/new_logo.webp"
               alt="Arts by Core9"
               width={170}
               height={54}

@@ -26,7 +26,7 @@ export const SOCIALS = [
   },
   {
     label: "X",
-    href: "#",
+    href: "https://x.com/artsbycore9",
     svg: (
       <svg viewBox="0 0 24 24" className={icon}>
         <path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z" />
