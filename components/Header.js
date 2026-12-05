@@ -197,10 +197,9 @@ export default function Header() {
                   key={item.href}
                   href={item.href}
                   onClick={closeAll}
-                  className="menu-in group flex items-baseline gap-4 border-b border-white/10 py-4"
+                  className="menu-in group flex items-center border-b border-white/10 py-4"
                   style={{ animationDelay: `${i * 60}ms` }}
                 >
-                  <span className="text-xs text-[#E4001B]">0{i + 1}</span>
                   <span
                     className={`text-3xl font-semibold tracking-tight transition-transform duration-300 group-hover:translate-x-2 ${
                       isActive(item.href) ? "text-white" : "text-white/70"
@@ -213,14 +212,11 @@ export default function Header() {
 
               <button
                 onClick={() => setLocOpen(!locOpen)}
-                className="menu-in flex items-baseline justify-between border-b border-white/10 py-4 text-left"
+                className="menu-in flex items-center justify-between border-b border-white/10 py-4 text-left"
                 style={{ animationDelay: `${NAV.length * 60}ms` }}
               >
-                <span className="flex items-baseline gap-4">
-                  <span className="text-xs text-[#E4001B]">0{NAV.length + 1}</span>
-                  <span className={`text-3xl font-semibold tracking-tight ${locActive ? "text-white" : "text-white/70"}`}>
-                    Locations
-                  </span>
+                <span className={`text-3xl font-semibold tracking-tight ${locActive ? "text-white" : "text-white/70"}`}>
+                  Locations
                 </span>
                 <span className="text-2xl text-[#E4001B]">{locOpen ? "−" : "+"}</span>
               </button>
@@ -259,7 +255,7 @@ export default function Header() {
               >
                 Let&apos;s Talk →
               </Link>
-              <SocialIcons only={["Instagram", "Behance"]} />
+              <SocialIcons only={["Instagram", "LinkedIn", "Behance", "X"]} />
             </div>
           </div>
         )}
