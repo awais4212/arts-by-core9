@@ -1,0 +1,47 @@
+name: Build and deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Package lean .next archive
+        run: |
+          mkdir -p stage
+          rsync -a --exclude 'dev' --exclude 'cache' --exclude 'diagnostics' .next stage/
+          tar -czf next-upload.tar.gz -C stage .next
+          ls -l next-upload.tar.gz
+          tar -tzf next-upload.tar.gz | grep -E '^\.next/BUILD_ID$'
+          echo "Build ID: $(cat stage/.next/BUILD_ID)"
+
+      - name: Upload to cPanel inbox (FTPS)
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          curl --fail --ssl-reqd --retry 3 --retry-delay 5 \
+            -u "$FTP_USER:$FTP_PASSWORD" \
+            -T next-upload.tar.gz "ftp://$FTP_HOST/"
