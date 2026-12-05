@@ -4,14 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 
 const GROUPS = [
-  { id: "artworks", label: "Artworks", items: ["Character Design", "Digital Illustration", "Book Cover Design", "Logo & Branding", "Key Art & Posters", "Concept Art", "Fan Art & Commissions", "Custom Stickers & Merch Art"] },
-  { id: "animations", label: "Animations", items: ["2D Character Animation", "Logo Animation", "Motion Graphics", "Animated Stream Alerts", "Explainer Animations", "Social Media Loops", "Intro & Outro Animations", "Storyboarding"] },
-  { id: "comics", label: "Comics", items: ["Comic Page Layouts", "Line Art & Inking", "Coloring & Shading", "Lettering", "Webcomic Production", "Graphic Novel Art", "Comic Cover Art", "Character Sheets"] },
-  { id: "websites", label: "Websites", items: ["Portfolio Websites", "Business Websites", "E-commerce Stores", "Landing Pages", "Website Redesign", "SEO-Friendly Builds", "Speed Optimization", "Maintenance & Support"] },
-  { id: "uiux", label: "UI/UX", items: ["Website UI Design", "Mobile App UI Design", "User Flows & Journeys", "Wireframes & Prototypes", "Design Systems", "Responsive Layouts", "Landing Page Design", "Usability Reviews"] },
-  { id: "twitch", label: "Twitch", items: ["Stream Overlays", "Webcam Frames", "Twitch Panels", "Animated Alerts", "Emotes & Badges", "Channel Banners", "Starting Soon Screens", "Full Stream Packages"] },
-  { id: "video", label: "Video", items: ["YouTube Video Editing", "Short-Form Reels & Shorts", "Highlight Reels", "Color Correction", "Sound Design & Mixing", "Subtitles & Captions", "Thumbnails", "Promo & Trailer Edits"] },
-  { id: "social", label: "Social Media", items: ["Post & Carousel Design", "Story Templates", "Profile & Cover Graphics", "Content Calendars", "Reels & Short Video", "Brand Style Kits", "Highlight Covers", "Ad Creatives"] },
+  { id: "illustrations", label: "Illustrations", items: ["Realistic Illustration", "Semi-Realistic Illustration", "Chibi Illustration", "Anime Illustration", "Furry Illustration"] },
+  { id: "animations", label: "Animations", items: ["2D Animation", "3D Animation", "Logo Animation", "Motion Graphics"] },
+  { id: "comics", label: "Comics & Manga", items: ["Comics", "Manga"] },
+  { id: "twitch", label: "Twitch Stuff", items: ["Overlays", "Panels", "Static Emotes", "Animated Emotes", "Screens", "Animated Alerts", "Banners", "Frames"] },
+  { id: "video", label: "Video Editing", items: ["Highlights", "Reels / Shorts", "Captions", "Thumbnails"] },
+  { id: "uiux", label: "UI/UX", items: ["Website UI Design", "Mobile UI Design", "Wireframes & Prototypes", "Landing Page"] },
 ];
 
 export default function ServicePackageBuilder() {
