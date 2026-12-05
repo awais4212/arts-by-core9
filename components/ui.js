@@ -95,6 +95,8 @@ const HERO_VIDEO = "/images/hero-silk.mp4";
   - --hero-focus : which part of the video is shown on phones ("72% 50%" = x y).
                    Raise x to move toward the right edge, lower it to move left.
   - brightness / saturate in the max-width:1023.98px block: raise for a brighter video.
+  - .hero-blackred : black layer on phones/tablets. Raise the alpha numbers
+                   (.92 / .65 / .15) for more black, lower them for more red.
 */
 const HERO_CSS = `
 /* Full-screen hero (dvh = real visible height on phones, vh as fallback) */
@@ -116,6 +118,21 @@ const HERO_CSS = `
   .hero-content{
     opacity:calc(1 - var(--hero-p,0) * .9);
     transform:translate3d(0,calc(var(--hero-p,0) * -24px),0);
+  }
+}
+
+/* Phones and tablets: black + red background instead of flat red.
+   Black sits behind the text (left/top) and fades into the red video (right/bottom). */
+.hero-blackred{display:none}
+@media (max-width:1023.98px){
+  .hero-blackred{
+    display:block;
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:
+      linear-gradient(120deg,rgba(5,5,7,.92) 0%,rgba(5,5,7,.65) 40%,rgba(5,5,7,.15) 75%,rgba(5,5,7,0) 100%),
+      linear-gradient(to top,rgba(5,5,7,.85) 0%,rgba(5,5,7,0) 40%);
   }
 }
 
@@ -189,6 +206,9 @@ function SilkBackground() {
       {/* Phones and tablets: light scrims only, so the video stays visible */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/50 via-[#050507]/5 to-[#050507]/55 lg:hidden" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/45 to-transparent lg:hidden" />
+
+      {/* Phones and tablets: black + red blend (styles in HERO_CSS above) */}
+      <div className="hero-blackred" />
 
       {/* Soft fade at the bottom so the hero blends into the next section */}
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#050507] to-transparent" />

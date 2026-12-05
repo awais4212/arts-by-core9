@@ -139,7 +139,7 @@ export default function PayNowButton() {
       ref={ref}
       // pointer-events-none: the empty wrapper area must NOT react to the mouse.
       // Only the button and the open dropdown (pointer-events-auto) do.
-      className="pointer-events-none fixed bottom-6 right-6 z-50 flex flex-col items-end"
+      className="pay-wrap pointer-events-none fixed bottom-6 right-6 z-50 flex flex-col items-end"
       style={{ "--pay": "#e10613" }} // Core9 red
       onPointerEnter={(e) => e.pointerType === "mouse" && openMenu()}
       onPointerLeave={(e) => e.pointerType === "mouse" && closeMenu()}
@@ -148,6 +148,13 @@ export default function PayNowButton() {
         @keyframes pay-glow {
           0%, 100% { box-shadow: 0 0 22px rgba(225,6,19,.55), 0 0 0 0 rgba(225,6,19,.4); }
           50% { box-shadow: 0 0 40px rgba(225,6,19,.9), 0 0 0 8px rgba(225,6,19,0); }
+        }
+
+        /* Phones: smaller Pay Now button, closer to the corner */
+        @media (max-width: 640px) {
+          div.pay-wrap { bottom: 1rem; right: 1rem; }
+          button.pay-btn { padding: 0.55rem 1rem; font-size: 0.875rem; gap: 0.5rem; }
+          button.pay-btn svg { width: 1rem; height: 1rem; }
         }
       `}</style>
 
@@ -202,7 +209,7 @@ export default function PayNowButton() {
         }}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="pointer-events-auto flex items-center gap-3 rounded-full bg-[var(--pay)] px-7 py-4 text-lg font-bold text-white transition hover:scale-105"
+        className="pay-btn pointer-events-auto flex items-center gap-3 rounded-full bg-[var(--pay)] px-7 py-4 text-lg font-bold text-white transition hover:scale-105"
         style={{ animation: "pay-glow 2.4s ease-in-out infinite" }}
       >
         <WalletIcon />
