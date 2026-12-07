@@ -11,12 +11,12 @@ const STUDIO = {
 
 const TEAM = [
   {
-    name: "Shane Walker",
+    name: "Raelyn",
     role: "Team Lead",
-    img: "/images/team/sw.webp",
-    bio: "Shane keeps every project on track, from the first brief to the final files. He works with clients to shape their ideas, guides the design team, and makes sure each piece is delivered on time and exactly as promised.",
+    img: "/images/team/raelyn.webp",
+    bio: "Raelyn keeps every project on track, from the first brief to the final files. He works with clients to shape their ideas, guides the design team, and makes sure each piece is delivered on time and exactly as promised.",
     instagram: "https://www.instagram.com",
-    discord:""
+    discord:"https://discord.com/users/1369237043606982706"
   },
   {
     name: "Kate Grace",
@@ -24,7 +24,7 @@ const TEAM = [
     img: "/images/team/kate.webp",
     bio: "Kate leads the visual side of our projects, from logos and brand identities to book covers and stream graphics. She turns rough ideas into clean, memorable designs and pays close attention to the details that make a brand look consistent everywhere it appears.",
     instagram: "https://www.instagram.com/somewherekatee/",
-    discord:""
+    discord:"https://discord.com/users/883428299202785290"
   },
 
   // {
@@ -40,7 +40,7 @@ const TEAM = [
     img: "/images/team/amelia-jones.webp",
     bio: "Amelia combines storytelling with illustration, creating character art, book covers, and animation that match the story behind them. Her work gives authors and creators visuals with a clear voice and real personality.",
     instagram: "https://www.instagram.com/ameliajonesross.01/",
-    discord:""
+    discord:"https://discord.com/users/1562331487968305261"
   },
 
   //   { name: "Member Five", role: "Role Here", img: "/images/team/member5.jpg", bio: "Short bio here." },
@@ -122,60 +122,6 @@ function Photo({ member, className = "" }) {
       onError={() => setFailed(true)}
       className={`object-cover ${className}`}
     />
-  );
-}
-
-/* ---------- tilt card ---------- */
-function TiltCard({ member }) {
-  const ref = useRef(null);
-
-  const onMove = (e) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    el.style.transform = `perspective(900px) rotateY(${(x - 0.5) * 14}deg) rotateX(${(0.5 - y) * 14}deg) scale(1.03)`;
-    el.style.setProperty("--mx", `${x * 100}%`);
-    el.style.setProperty("--my", `${y * 100}%`);
-  };
-  const onLeave = () => {
-    if (ref.current)
-      ref.current.style.transform =
-        "perspective(900px) rotateX(0) rotateY(0) scale(1)";
-  };
-
-  return (
-    <div
-      ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] transition-transform duration-200 ease-out will-change-transform hover:border-[var(--c1)]/60"
-    >
-      <div className="relative aspect-[4/5] overflow-hidden">
-        <Photo
-          member={member}
-          className="h-full w-full transition duration-500 group-hover:scale-110"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{
-            background:
-              "radial-gradient(260px circle at var(--mx) var(--my), rgba(225,6,19,0.4), transparent 60%)",
-          }}
-        />
-        <div className="absolute inset-x-0 bottom-0 translate-y-10 p-4 transition duration-300 group-hover:translate-y-0">
-          <h3 className="text-lg font-extrabold text-white">{member.name}</h3>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--c2)]">
-            {member.role}
-          </p>
-          <div className="mt-3 opacity-0 transition duration-300 group-hover:opacity-100">
-            <Socials member={member} size="h-8 w-8" />
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -342,36 +288,8 @@ export default function TeamPage() {
         </div>
       </div>
 
-      {/* GRID (5 members, centered) */}
-      <section className="px-5 py-24 sm:px-8 lg:px-16">
-        <div className="mx-auto max-w-7xl">
-          <p className="text-xs font-bold uppercase tracking-[0.35em] text-[var(--c1)]">
-            The Crew
-          </p>
-          <h2 className="mt-3 text-4xl font-black sm:text-5xl">
-            Creators who live for the{" "}
-            <span className="text-[var(--c1)]">craft</span>
-          </h2>
-          <p className="mt-3 max-w-xl text-white/60">
-            Every logo, banner and page is made by real artists who care about
-            your story.
-          </p>
-
-          <div className="mt-12 flex flex-wrap justify-center gap-4 sm:gap-6">
-            {TEAM.map((t) => (
-              <div
-                key={t.name}
-                className="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-1rem)] lg:w-[calc(20%-1.2rem)]"
-              >
-                <TiltCard member={t} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* STATS */}
-      <section className="px-5 pb-10 sm:px-8 lg:px-16">
+      <section className="px-5 pb-10 pt-24 sm:px-8 lg:px-16">
         <div className="mx-auto grid max-w-5xl grid-cols-3 gap-4 rounded-3xl border border-white/10 bg-white/[0.04] p-6 text-center sm:p-10">
           {[
             ["200+", "Projects delivered"],
