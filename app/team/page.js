@@ -13,31 +13,34 @@ const TEAM = [
   {
     name: "Shane Walker",
     role: "Team Lead",
-    img: "/images/team/sw.jpg",
+    img: "/images/team/sw.webp",
     bio: "Shane keeps every project on track, from the first brief to the final files. He works with clients to shape their ideas, guides the design team, and makes sure each piece is delivered on time and exactly as promised.",
     instagram: "https://www.instagram.com",
+    discord:""
   },
   {
     name: "Kate Grace",
     role: "Senior Designer",
-    img: "/images/team/kate.png",
+    img: "/images/team/kate.webp",
     bio: "Kate leads the visual side of our projects, from logos and brand identities to book covers and stream graphics. She turns rough ideas into clean, memorable designs and pays close attention to the details that make a brand look consistent everywhere it appears.",
     instagram: "https://www.instagram.com/somewherekatee/",
+    discord:""
   },
 
-  {
-    name: "Emma",
-    role: "Artist & Illustrator",
-    img: "/images/team/emma.png",
-    bio: "Emma brings characters and stories to life through expressive illustration. From detailed character art to full scenes, she builds visual worlds that give a story or brand its own look and feel.",
-    instagram: "https://www.instagram.com/__emma__0.1/",
-  },
+  // {
+  //   name: "Emma",
+  //   role: "Artist & Illustrator",
+  //   img: "/images/team/emma.png",
+  //   bio: "Emma brings characters and stories to life through expressive illustration. From detailed character art to full scenes, she builds visual worlds that give a story or brand its own look and feel.",
+  //   instagram: "https://www.instagram.com/__emma__0.1/",
+  // },
   {
     name: "Amelia Jones",
     role: "Writer · Illustrator · Creative Mind",
-    img: "/images/team/amelia-jones.png",
+    img: "/images/team/amelia-jones.webp",
     bio: "Amelia combines storytelling with illustration, creating character art, book covers, and animation that match the story behind them. Her work gives authors and creators visuals with a clear voice and real personality.",
     instagram: "https://www.instagram.com/ameliajonesross.01/",
+    discord:""
   },
 
   //   { name: "Member Five", role: "Role Here", img: "/images/team/member5.jpg", bio: "Short bio here." },
