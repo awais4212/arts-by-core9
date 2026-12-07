@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Section, Eyebrow, Heading } from "@/components/ui";
+import { Section, Heading } from "@/components/ui";
 
 const SERVICES = [
   {
@@ -132,7 +132,10 @@ export default function ServiceTabs() {
     <Section>
       <div ref={boxRef} id="explore" className="scroll-mt-28">
         <div className="text-center">
-          <Eyebrow>OUR SERVICES</Eyebrow>
+          {/* Bigger, bolder OUR SERVICES label */}
+          <p className="text-base font-extrabold uppercase tracking-[0.25em] text-[#E4001B] md:text-xl">
+            OUR SERVICES
+          </p>
           <Heading>Explore What We Create</Heading>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/60">
             Choose what you need and explore how we can bring your idea to life.

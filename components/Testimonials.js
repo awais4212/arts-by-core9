@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { REVIEWS } from "@/lib/testimonials";
-import { Container, Eyebrow, Heading, Button } from "./ui";
+import { Container, Heading, Button } from "./ui";
 
 const fade =
   "[mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]";
@@ -113,7 +113,10 @@ export default function Testimonials() {
       <Container className="relative">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <Eyebrow>REVIEWS</Eyebrow>
+            {/* Bigger, bolder REVIEWS label */}
+            <p className="text-base font-extrabold uppercase tracking-[0.25em] text-[#E4001B] md:text-xl">
+              REVIEWS
+            </p>
             <Heading>
               Loved by creators <span className="text-[#E4001B]">and brands</span>
             </Heading>
